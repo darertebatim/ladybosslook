@@ -111,6 +111,13 @@ const handler = async (req: Request): Promise<Response> => {
       });
       throw new Error('Missing required fields: announcementId, title, or message');
     }
+    if (typeof title !== 'string' || typeof message !== 'string' || title.length > 200 || message.length > 10000 || (badge != null && (typeof badge !== 'string' || badge.length > 40))) {
+      throw new Error('Invalid announcement content');
+    }
+    const escHtml = (v: string) => v.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    const safeTitle = escHtml(title.replace(/[\r\n]+/g, ' ').trim());
+    const safeBadge = badge ? escHtml(badge.replace(/[\r\n]+/g, ' ').trim()) : '';
+    const subjectLine = `${badge ? `[${badge.replace(/[\r\n]+/g, ' ').trim()}] ` : ''}${title.replace(/[\r\n]+/g, ' ').trim()}`;
     
     console.log(`✅ [${requestId}] Request validation passed`);
     console.log(`📝 [${requestId}] Announcement: "${title}"`);
@@ -238,8 +245,8 @@ const handler = async (req: Request): Promise<Response> => {
     </div>
     <!-- Content -->
     <div style="background:#ffffff;padding:28px 24px;border-radius:0 0 20px 20px;box-shadow:0 2px 12px rgba(249,115,22,0.08);">
-      ${badge ? `<div style="display:inline-block;background:#F97316;color:#fff;padding:4px 14px;border-radius:999px;font-size:13px;font-weight:700;margin-bottom:14px;">${badge}</div>` : ''}
-      <h1 style="margin:0 0 16px;font-size:22px;line-height:1.4;color:#1c1917;">${title}</h1>
+      ${safeBadge ? `<div style="display:inline-block;background:#F97316;color:#fff;padding:4px 14px;border-radius:999px;font-size:13px;font-weight:700;margin-bottom:14px;">${safeBadge}</div>` : ''}
+      <h1 style="margin:0 0 16px;font-size:22px;line-height:1.4;color:#1c1917;">${safeTitle}</h1>
       <div style="background:#FFF7ED;border-radius:14px;padding:20px;font-size:17px;line-height:1.9;color:#292524;border-${isRtl ? 'right' : 'left'}:4px solid #F97316;">
         ${messageHtml}
       </div>
@@ -261,7 +268,7 @@ const handler = async (req: Request): Promise<Response> => {
           const result = await resend.emails.send({
             from: "Rilo (Ladybosslook) <support@ladybosslook.com>",
             to: [email],
-            subject: `${badge ? `[${badge}] ` : ''}${title}`,
+            subject: subjectLine,
             headers: {
               'List-Unsubscribe': `<${unsubUrl}>`,
               'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',

@@ -100,13 +100,30 @@ serve(async (req) => {
       });
     }
 
+    const giftSource = isPower ? "powerfree_gifts" : "igads_gifts";
+    // Only one gift email per address per campaign, so this public form
+    // cannot be used to repeatedly email arbitrary addresses.
+    const { data: prior } = await supabase
+      .from("form_submissions")
+      .select("id")
+      .eq("email", clean)
+      .eq("source", giftSource)
+      .limit(1)
+      .maybeSingle();
+    if (prior) {
+      return new Response(JSON.stringify({ ok: true, emailSent: false, alreadySent: true }), {
+        status: 200,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     // Save email with server timestamp (created_at defaults to now()).
     const { error: dbError } = await supabase.from("form_submissions").insert({
       name: "",
       email: clean,
       city: "",
       phone: "",
-      source: isPower ? "powerfree_gifts" : "igads_gifts",
+      source: giftSource,
     });
     if (dbError) {
       console.warn("igads gifts insert error", dbError);

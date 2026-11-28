@@ -361,6 +361,21 @@ const handler = async (req: Request): Promise<Response> => {
     console.log("Subscribing/Updating Mailchimp member for:", email);
     console.log("Phone number being sent:", phone);
 
+    // Public (non service-role) callers may only add NEW contacts. They cannot
+    // change SMS consent or tags of an existing Mailchimp contact.
+    const bearer = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
+    const isServiceCaller = !!Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") && bearer === Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+    let memberExisted = false;
+    try {
+      const existRes = await fetch(memberUrl, { headers: { "Authorization": `Bearer ${mailchimpApiKey}` } });
+      memberExisted = existRes.ok;
+      await existRes.body?.cancel();
+    } catch (_) { memberExisted = true; }
+    const canModifyContact = isServiceCaller || !memberExisted;
+    const safeTags = Array.isArray(tags)
+      ? tags.filter((t) => typeof t === "string" && /^[\w\s\-:.]{1,50}$/.test(t)).slice(0, 10)
+      : [];
+
     // STEP 1: Create/update member with basic info (no SMS fields initially)
     console.log("STEP 1: Creating/updating member with basic info");
     const { response, data } = await retryWithBackoff(async () => {
@@ -402,7 +417,7 @@ const handler = async (req: Request): Promise<Response> => {
     }, 3, 1000);
 
     // STEP 2: Update member with SMS phone field and SMS marketing consent
-    if (response.ok && phone) {
+    if (response.ok && phone && canModifyContact) {
       console.log("STEP 2: Updating member with SMS phone field");
       const formattedSmsPhone = formatPhoneForSMS(phone);
       console.log(`Formatting phone for SMS: ${phone} → ${formattedSmsPhone}`);
@@ -447,7 +462,7 @@ const handler = async (req: Request): Promise<Response> => {
     }
 
     // If member was created/updated successfully, add tags
-    if (response.ok && tags && tags.length > 0) {
+    if (response.ok && canModifyContact && safeTags.length > 0) {
       console.log("Adding tags to member:", tags);
       try {
         const tagsResponse = await fetch(tagsUrl, {
@@ -457,7 +472,7 @@ const handler = async (req: Request): Promise<Response> => {
             "Content-Type": "application/json",
           },
           body: JSON.stringify({
-            tags: tags.map(tag => ({ name: tag, status: "active" }))
+            tags: safeTags.map(tag => ({ name: tag, status: "active" }))
           }),
         });
         
