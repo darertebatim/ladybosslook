@@ -37,3 +37,11 @@ export function registeredGiftEmails(
     ),
   ];
 }
+
+/** A registrant can receive gifts again for a new round, never twice for one round. */
+export function hasGiftDeliveryForRound(
+  deliveries: Iterable<{ round_id?: string | null }>,
+  roundId: string | null,
+): boolean {
+  return [...deliveries].some((delivery) => (delivery.round_id ?? null) === roundId);
+}

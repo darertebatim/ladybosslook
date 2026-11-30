@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 import { Resend } from "https://esm.sh/resend@2.0.0";
+import { hasGiftDeliveryForRound } from "../_shared/webinar-campaign.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
@@ -89,7 +90,11 @@ serve(async (req) => {
   }
 
   try {
-    const { email, campaign } = await req.json();
+    const body = await req.json();
+    const { email, campaign } = body;
+    const requestedRoundId = typeof body?.roundId === "string" && /^[0-9a-f-]{36}$/i.test(body.roundId)
+      ? body.roundId
+      : null;
     const isPower = campaign === "powerfree";
     const isIgFree = campaign === "igfreewebinar";
     const clean = typeof email === "string" ? email.trim().toLowerCase() : "";
@@ -101,16 +106,39 @@ serve(async (req) => {
     }
 
     const giftSource = isPower ? "powerfree_gifts" : "igads_gifts";
-    // Only one gift email per address per campaign, so this public form
-    // cannot be used to repeatedly email arbitrary addresses.
-    const { data: prior } = await supabase
+    const registrationSources = isPower
+      ? ["powerfree_registration"]
+      : isIgFree
+        ? ["igfreewebinar_registration"]
+        : campaign === "startads"
+          ? ["startads_registration"]
+          : ["igads_registration", "aliagads_registration", "igadsfree_registration"];
+
+    // Resolve the round on the server from this registrant's actual signup.
+    // A requested round only selects among their registrations; it cannot be
+    // used as an arbitrary dedupe-bypass key for another person's address.
+    let registrationQuery = supabase
       .from("form_submissions")
-      .select("id")
+      .select("round_id")
       .eq("email", clean)
-      .eq("source", giftSource)
-      .limit(1)
-      .maybeSingle();
-    if (prior) {
+      .in("source", registrationSources)
+      .not("round_id", "is", null)
+      .order("submitted_at", { ascending: false })
+      .limit(1);
+    if (requestedRoundId) registrationQuery = registrationQuery.eq("round_id", requestedRoundId);
+    const { data: registration, error: registrationError } = await registrationQuery.maybeSingle();
+    if (registrationError) console.warn("gift registration round lookup error", registrationError);
+    const roundId = registration?.round_id ?? null;
+
+    // One gift email per address per round. A later round is a new attendance
+    // and must receive its own email; duplicate taps in one round do not resend.
+    const { data: priorDeliveries, error: priorError } = await supabase
+      .from("form_submissions")
+      .select("round_id")
+      .eq("email", clean)
+      .eq("source", giftSource);
+    if (priorError) console.warn("gift delivery lookup error", priorError);
+    if (hasGiftDeliveryForRound(priorDeliveries ?? [], roundId)) {
       return new Response(JSON.stringify({ ok: true, emailSent: false, alreadySent: true }), {
         status: 200,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -124,6 +152,7 @@ serve(async (req) => {
       city: "",
       phone: "",
       source: giftSource,
+      round_id: roundId,
     });
     if (dbError) {
       console.warn("igads gifts insert error", dbError);

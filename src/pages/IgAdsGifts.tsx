@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { z } from "zod";
 import { ArrowDown, Gift } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
@@ -14,6 +14,8 @@ const schema = z.object({
 
 export default function IgAdsGifts({ campaign }: { campaign?: DedicatedWebinar }) {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const roundId = searchParams.get("round");
   const { toast } = useToast();
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
@@ -35,7 +37,11 @@ export default function IgAdsGifts({ campaign }: { campaign?: DedicatedWebinar }
     try {
       // Saves the email with a server timestamp and sends the gift email.
       const { error: fnError } = await supabase.functions.invoke("send-igads-gifts", {
-        body: { email: parsed.data.email.toLowerCase(), campaign: campaign?.slug },
+        body: {
+          email: parsed.data.email.toLowerCase(),
+          campaign: campaign?.slug,
+          ...(roundId ? { roundId } : {}),
+        },
       });
 
       if (fnError) {

@@ -15,10 +15,12 @@ export function buildWebinarThankYouUrl(
   basePath: string,
   roundId?: string,
   email?: string,
+  accessToken?: string,
 ): string {
   const params = new URLSearchParams();
   if (roundId) params.set("round", roundId);
   if (email) params.set("email", email);
+  if (accessToken) params.set("access", accessToken);
   const query = params.toString();
   return `https://ladybosslook.com${basePath}/thankyou${query ? `?${query}` : ""}`;
 }

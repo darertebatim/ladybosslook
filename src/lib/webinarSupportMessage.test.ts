@@ -9,6 +9,20 @@ test("thank-you link preserves the registrant's exact round and email", () => {
   );
 });
 
+test("private thank-you link carries the recovery token without putting the name in the URL", () => {
+  const url = buildWebinarThankYouUrl(
+    "/l/igfreewebinar",
+    "round-123",
+    "ali@example.com",
+    "a".repeat(64),
+  );
+  assert.equal(
+    url,
+    `https://ladybosslook.com/l/igfreewebinar/thankyou?round=round-123&email=ali%40example.com&access=${"a".repeat(64)}`,
+  );
+  assert.doesNotMatch(url, /name=/i);
+});
+
 test("WhatsApp message includes identity, round, both session times, and thank-you link", () => {
   const message = buildWebinarSupportMessage({
     title: "وبینار رایگان افزایش مشتری ۲۰۲۷",

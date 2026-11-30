@@ -95,7 +95,7 @@ export default function ThankYouIgAds({ campaign }: { campaign?: DedicatedWebina
   const stored = useMemo(() => {
     try {
       return JSON.parse(localStorage.getItem(regSourceKey) || "null") as
-        | { email?: string; roundId?: string; name?: string; city?: string }
+        | { email?: string; roundId?: string; name?: string; city?: string; accessToken?: string }
         | null;
     } catch {
       return null;
@@ -103,6 +103,7 @@ export default function ThankYouIgAds({ campaign }: { campaign?: DedicatedWebina
   }, []);
   const registeredEmail = ((location.state as any)?.email || searchParams.get("email") || stored?.email) as string | undefined;
   const registeredRoundId = ((location.state as any)?.roundId || stored?.roundId) as string | undefined;
+  const registrationAccessToken = ((location.state as any)?.accessToken || searchParams.get("access") || stored?.accessToken) as string | undefined;
   // Video watch tracking reads "lead_email"; keep it in sync so plays are tied to this registrant.
   useEffect(() => {
     if (registeredEmail && registeredEmail.includes("@")) {
@@ -112,6 +113,26 @@ export default function ThankYouIgAds({ campaign }: { campaign?: DedicatedWebina
   const [fallbackDetails, setFallbackDetails] = useState<{ name?: string; city?: string }>({});
   const registeredName = (((location.state as any)?.name || stored?.name || fallbackDetails.name) as string | undefined);
   const registeredCity = (((location.state as any)?.city || stored?.city || fallbackDetails.city) as string | undefined);
+
+  // Recover the name only with the private capability link created at signup.
+  // Knowing someone's email address is never enough to read their registration.
+  useEffect(() => {
+    const hasName = (location.state as any)?.name || stored?.name;
+    if (!registeredEmail || !registrationAccessToken || hasName) return;
+    supabase.functions
+      .invoke("lookup-webinar-registration", {
+        body: {
+          email: registeredEmail,
+          source: regSourceKey,
+          accessToken: registrationAccessToken,
+          roundId: roundParam || registeredRoundId,
+        },
+      })
+      .then(({ data }) => {
+        if (data?.found) setFallbackDetails({ name: data.name });
+      })
+      .catch((error) => console.error("Private registration recovery failed", error));
+  }, [registeredEmail, registrationAccessToken, registeredRoundId, roundParam, location.state, stored, regSourceKey]);
   const [videoId, setVideoId] = useState("");
   const [videoPlaying, setVideoPlaying] = useState(false);
   const [webinar, setWebinar] = useState<{
@@ -192,6 +213,7 @@ export default function ThankYouIgAds({ campaign }: { campaign?: DedicatedWebina
     campaign?.basePath ?? "/l/igadsfree",
     webinar?.roundId || roundParam || registeredRoundId,
     registeredEmail,
+    registrationAccessToken,
   );
   const reserveLiveGifts = campaign?.slug === "igfreewebinar";
   const isStartAds = campaign?.slug === "startads";

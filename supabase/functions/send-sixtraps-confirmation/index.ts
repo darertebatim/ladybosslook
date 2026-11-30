@@ -106,7 +106,7 @@ serve(async (req) => {
         : DEFAULT_PROGRAM_SLUG;
     const PREREQ_VIDEO_URL =
       typeof body?.prereqUrl === "string" && body.prereqUrl.startsWith("https://")
-        ? body.prereqUrl.slice(0, 300)
+        ? body.prereqUrl.slice(0, 600)
         : DEFAULT_PREREQ_VIDEO_URL;
     const sources: string[] = Array.isArray(body?.sources)
       ? body.sources.filter((s: unknown) => typeof s === "string").slice(0, 5)

@@ -15,6 +15,11 @@ import { isIranTimezone, getDeviceTimezone } from "@/lib/regionRestrictions";
 import { useWaitlistLeadCampaigns, useSlotChoiceLeadCampaigns } from "@/hooks/useLeadCampaignStatus";
 import WebinarWaitlistBox from "@/components/WebinarWaitlistBox";
 import type { DedicatedWebinar } from "@/lib/dedicatedWebinars";
+import { buildWebinarThankYouUrl } from "@/lib/webinarSupportMessage";
+import {
+  createWebinarRegistrationAccessToken,
+  hashWebinarRegistrationAccessToken,
+} from "@/lib/webinarRegistrationAccess";
 
 
 
@@ -436,21 +441,33 @@ export default function IgAdsLanding({ basePath = "/l/igadsfree", campaign }: { 
     setErrors({});
     setSubmitting(true);
     try {
+      const registrationAccessToken = createWebinarRegistrationAccessToken();
+      const registrationAccessTokenHash = await hashWebinarRegistrationAccessToken(registrationAccessToken);
+      const cleanEmail = parsed.data.email.toLowerCase();
+      const effectiveRoundId = roundId || roundParam;
       const { error } = await (supabase as any).from("form_submissions").insert({
         name: parsed.data.name,
-        email: parsed.data.email.toLowerCase(),
+        email: cleanEmail,
         phone: "",
         city: "",
         source: regSource,
-        round_id: roundId,
+        round_id: effectiveRoundId,
         timezone: getDeviceTimezone(),
+        meta: { registration_access_token_hash: registrationAccessTokenHash },
       });
       if (error) throw error;
+
+      const thankYouUrl = buildWebinarThankYouUrl(
+        basePath,
+        effectiveRoundId ?? undefined,
+        cleanEmail,
+        registrationAccessToken,
+      );
 
       trackWebinarLead({
         customEvent: metaEvent,
         contentName: metaContentName,
-        email: parsed.data.email.toLowerCase(),
+        email: cleanEmail,
         name: parsed.data.name,
       });
 
@@ -458,11 +475,11 @@ export default function IgAdsLanding({ basePath = "/l/igadsfree", campaign }: { 
         .invoke("send-sixtraps-confirmation", {
           body: {
             name: parsed.data.name,
-            email: parsed.data.email.toLowerCase(),
+            email: cleanEmail,
             programSlug: slug,
-            prereqUrl: `https://ladybosslook.com${basePath}/thankyou`,
+            prereqUrl: thankYouUrl,
             sources: dc || isAli ? [regSource] : [regSource, "preigads_interest"],
-            ...(roundId ? { roundId } : {}),
+            ...(effectiveRoundId ? { roundId: effectiveRoundId } : {}),
           },
         })
         .catch((err) => console.error("confirmation email error", err));
@@ -471,19 +488,22 @@ export default function IgAdsLanding({ basePath = "/l/igadsfree", campaign }: { 
         localStorage.setItem(
           regSource,
           JSON.stringify({
-            email: parsed.data.email.toLowerCase(),
-            roundId,
+            email: cleanEmail,
+            roundId: effectiveRoundId,
             name: parsed.data.name,
+            accessToken: registrationAccessToken,
           }),
         );
       } catch {}
 
-      navigate(`${basePath}/thankyou${roundId ? `?round=${roundId}` : ""}`, {
+      const thankYouTarget = new URL(thankYouUrl);
+      navigate(`${thankYouTarget.pathname}${thankYouTarget.search}`, {
         state: {
           igAdsRegistrationCompleted: true,
-          email: parsed.data.email.toLowerCase(),
-          roundId,
+          email: cleanEmail,
+          roundId: effectiveRoundId,
           name: parsed.data.name,
+          accessToken: registrationAccessToken,
         },
       });
 

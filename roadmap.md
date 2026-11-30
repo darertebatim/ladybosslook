@@ -37,3 +37,5 @@
 - [x] Add a saved landing-section selector to program editing and share Acquisition sections across its landing and program pages; persistence tests and public phone/desktop views pass.
 - [x] Apply the landing-page YouTube frame mask to program-page videos; confirmed YouTube playback advances and extra buttons are cropped.
 - [ ] Verify saving the new program content selector in signed-in Admin — blocked by unavailable authenticated access for the external Supabase project.
+- [x] Restore privacy-safe registrant details for thank-you-page WhatsApp prefill using private signup links; email-only lookups stay blocked and the mocked mobile flow passes.
+- [x] Confirm repeat webinar registrations and scope gift-email deduplication to one send per email per campaign round; 11 focused tests pass.
