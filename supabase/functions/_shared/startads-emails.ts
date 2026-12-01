@@ -2,8 +2,9 @@
 // Follow-up happens on WhatsApp, so every email points there instead of in-app support.
 
 export type StartAdsKind = "confirm" | "reminder" | "morning" | "onehour" | "start" | "after3h" | "after24h";
-const PROGRAM_URL = "https://ladybosslook.com/startads";
+const PROGRAM_URL = "https://ladybosslook.com/casigads/december-special";
 const WA_JOIN_TEXT = "سلام علی جان، در مورد ادامه دوره ۴ هفته‌ای جذب مشتری سوال داشتم:\n";
+const WA_COURSE_TEXT = "سلام علی جان، برای ثبت‌نام در دوره ۴ هفته‌ای جذب مشتری با پیشنهاد ویژه دسامبر سوال دارم. می‌خوام بدونم این دوره برای بیزینس من مناسبه یا نه.\nپیج اینستاگرام بیزینسم:\n";
 
 export const WHATSAPP_NUMBER = "16265028538";
 export const waLink = (text: string) => `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
@@ -170,8 +171,8 @@ export function buildStartAdsHtml(i: StartAdsEmailInput): string {
       ${p("حالا همون حساب ساده: اگر هر مشتری جدید برات چند صد دلار ارزش داره، فقط چند مشتری بیشتر در ماه، هزینهٔ دوره رو برمی‌گردونه و بعدش همه‌ش سود سیستمیه که خودت ساختی.")}
       ${p("دوره ۴ هفته‌ای جذب مشتری دقیقاً برای ساختن همین سیستمه، و این آخرین سری قبل از شلوغی بازاره.")}
       ${btn(PROGRAM_URL, "⏳ ثبت‌نام در دوره ۴ هفته‌ای")}
-      ${p("اگر مطمئن نیستی، پیجت رو در واتساپ بفرست تا بگم این دوره به درد بیزینست می‌خوره یا نه 👇")}
-      ${btn(waLink(WA_IG_TEXT), "💬 ارسال پیج در واتساپ", "#25D366")}
+      ${p("اگر هنوز درباره ثبت‌نام یا مناسب بودن دوره برای بیزینست سوال داری، مستقیم در واتساپ بپرس 👇")}
+      ${btn(waLink(WA_COURSE_TEXT), "💬 سوال درباره ثبت‌نام در دوره", "#25D366")}
       ${help}`;
   } else {
     body = `
