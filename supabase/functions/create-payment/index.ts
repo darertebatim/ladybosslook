@@ -2,7 +2,7 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@14.21.0";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.39.3';
 import { sendMetaEvent } from '../_shared/meta-capi.ts';
-import { getActiveWinBackCredit, createWinBackCoupon } from '../_shared/win-back-credit.ts';
+import { getActiveWinBackCredit, createWinBackCoupon, getWinBackRules, winBackAllowed } from '../_shared/win-back-credit.ts';
 const __safeOrigin = (o: string | null) => { const d = 'https://ladybosslook.com'; if (!o) return d; try { const u = new URL(o); const h = u.hostname; if ((u.protocol === 'https:' && (h === 'ladybosslook.com' || h === 'www.ladybosslook.com' || h.endsWith('.lovable.app'))) || (u.protocol === 'http:' && h === 'localhost')) return u.origin; } catch { /* ignore */ } return d; };
 
 
@@ -265,7 +265,10 @@ serve(async (req) => {
     let winBackCreditId: string | null = null;
     if (authUserId) {
       try {
-        const credit = await getActiveWinBackCredit(supabase, authUserId, program);
+        const rules = await getWinBackRules(supabase);
+        const totalPrice = isSubscription ? chargeAmount * Math.max(1, autoCancelCount || 1) : chargeAmount;
+        const credit = winBackAllowed(rules, program, totalPrice)
+          ? await getActiveWinBackCredit(supabase, authUserId, program) : null;
         if (credit) {
           winBackCouponId = await createWinBackCoupon(stripe, credit, { recurring: isSubscription, chargeAmount, installments: autoCancelCount || undefined });
           if (winBackCouponId) winBackCreditId = credit.id;

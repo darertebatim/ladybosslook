@@ -24,7 +24,7 @@ import { toast } from 'sonner';
 import { useState } from 'react';
 import InlineAuth from '@/components/checkout/InlineAuth';
 import { useQuery } from '@tanstack/react-query';
-import { WIN_BACK_GRANT, WIN_BACK_REDEEMED, WIN_BACK_INSTALLMENTS, parseWinBackCredits, pickActiveCredit, creditPerCharge } from '@/lib/winBackCredit';
+import { WIN_BACK_GRANT, WIN_BACK_REDEEMED, WIN_BACK_INSTALLMENTS, parseWinBackCredits, pickActiveCredit, creditPerCharge, parseWinBackRules, winBackAllowed, WIN_BACK_RULES_KEY } from '@/lib/winBackCredit';
 
 /** Item a signed-out visitor picked — kept in localStorage until they sign in. */
 const readGuestItem = (): CartItem | null => {
@@ -94,7 +94,16 @@ const CartPage = () => {
     },
   });
   const installments = subMonths || WIN_BACK_INSTALLMENTS;
-  const winBack = user && displayItems.length
+  const { data: winBackRules } = useQuery({
+    queryKey: ['win-back-rules'],
+    queryFn: async () => {
+      const { data } = await supabase.from('app_settings').select('value').eq('key', WIN_BACK_RULES_KEY).maybeSingle();
+      return parseWinBackRules(data?.value);
+    },
+  });
+  const rulesTotal = subItem ? totalCents * installments : totalCents;
+  const winBackOk = !!winBackRules && displayItems.every((i) => winBackAllowed(winBackRules, i.program_slug, rulesTotal));
+  const winBack = user && displayItems.length && winBackOk
     ? pickActiveCredit(parseWinBackCredits(winBackRows as any), subItem?.program_slug ?? displayItems[0]?.program_slug)
     : null;
   const winBackOff = winBack && totalCents > 0 ? creditPerCharge(winBack.amount, !!subItem, totalCents, installments) : 0;

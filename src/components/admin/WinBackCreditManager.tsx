@@ -8,7 +8,8 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Loader2, Gift } from 'lucide-react';
 import { toast } from 'sonner';
-import { WIN_BACK_GRANT, WIN_BACK_REDEEMED, WIN_BACK_VALID_DAYS, parseWinBackCredits, winBackExpiry, paidUsdCents, hasUnconvertedForeignPayment } from '@/lib/winBackCredit';
+import { WIN_BACK_GRANT, WIN_BACK_REDEEMED, WIN_BACK_VALID_DAYS, parseWinBackCredits, winBackExpiry, paidUsdCents, hasUnconvertedForeignPayment, parseWinBackRules, WIN_BACK_RULES_KEY } from '@/lib/winBackCredit';
+import { Checkbox } from '@/components/ui/checkbox';
 
 const fmt = (c: number) => `$${(c / 100).toFixed(0)}`;
 
@@ -18,6 +19,36 @@ export function WinBackCreditManager() {
   const [roundId, setRoundId] = useState('');
   const [cap, setCap] = useState('');
   const [busy, setBusy] = useState(false);
+  const [minPrice, setMinPrice] = useState<string | null>(null);
+  const [excluded, setExcluded] = useState<string[] | null>(null);
+  const [savingRules, setSavingRules] = useState(false);
+
+  const { data: rules } = useQuery({
+    queryKey: ['win-back-rules'],
+    queryFn: async () => {
+      const { data } = await supabase.from('app_settings').select('value').eq('key', WIN_BACK_RULES_KEY).maybeSingle();
+      return parseWinBackRules(data?.value);
+    },
+  });
+  const minVal = minPrice ?? (rules?.min_price_cents ? String(rules.min_price_cents / 100) : '');
+  const exclVal = excluded ?? rules?.excluded_slugs ?? [];
+
+  const saveRules = async () => {
+    setSavingRules(true);
+    const value = JSON.stringify({
+      min_price_cents: minVal.trim() ? Math.max(0, Math.round(parseFloat(minVal) * 100)) : 0,
+      excluded_slugs: exclVal,
+    });
+    const { data: existing } = await supabase.from('app_settings').select('id').eq('key', WIN_BACK_RULES_KEY).maybeSingle();
+    const { error } = existing
+      ? await supabase.from('app_settings').update({ value, updated_at: new Date().toISOString() }).eq('key', WIN_BACK_RULES_KEY)
+      : await supabase.from('app_settings').insert({ key: WIN_BACK_RULES_KEY, value, description: 'Win-Your-Money-Back credit exclusions' });
+    setSavingRules(false);
+    if (error) { toast.error(error.message); return; }
+    toast.success('Exclusions saved');
+    setMinPrice(null); setExcluded(null);
+    qc.invalidateQueries({ queryKey: ['win-back-rules'] });
+  };
 
   const { data: programs = [] } = useQuery({
     queryKey: ['winback-programs'],
@@ -130,6 +161,30 @@ export function WinBackCreditManager() {
         <p className="text-sm text-muted-foreground">
           Lists everyone who paid for the program (even if no longer enrolled). Credit equals what they paid (197 USD or 197 CAD both give 197), optionally capped, valid {WIN_BACK_VALID_DAYS} days, applied automatically at checkout for another program (split over the plan's monthly payments).
         </p>
+      </div>
+      <div className="rounded-lg border p-4 space-y-3">
+        <div>
+          <p className="font-medium">Exclusions</p>
+          <p className="text-sm text-muted-foreground">Credit is never applied to the programs checked below, or to payments whose total price is under the minimum (e.g. $50 deposits).</p>
+        </div>
+        <div className="flex items-center gap-2">
+          <span className="text-sm whitespace-nowrap">Don't apply under $</span>
+          <Input type="number" min="0" step="1" className="w-32" placeholder="0" value={minVal} onChange={(e) => setMinPrice(e.target.value)} />
+        </div>
+        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-2 max-h-56 overflow-y-auto">
+          {programs.map((p: any) => (
+            <label key={p.slug} className="flex items-center gap-2 text-sm">
+              <Checkbox
+                checked={exclVal.includes(p.slug)}
+                onCheckedChange={(v) => setExcluded(v ? [...exclVal, p.slug] : exclVal.filter((x) => x !== p.slug))}
+              />
+              <span className="truncate">{p.title}</span>
+            </label>
+          ))}
+        </div>
+        <Button size="sm" onClick={saveRules} disabled={savingRules}>
+          {savingRules && <Loader2 className="w-4 h-4 mr-2 animate-spin" />}Save exclusions
+        </Button>
       </div>
       <div className="grid sm:grid-cols-3 gap-3">
         <Select value={slug} onValueChange={(v) => { setSlug(v); setRoundId(''); }}>

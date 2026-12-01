@@ -22,3 +22,4 @@
 - Program content-source choices use a versioned HTML comment in the existing description, preserving rich text without schema changes; parse and serialize through programPageContent, with Acquisition defaulting to shared sections.
 - Acquisition landing and program pages render AcquisitionSections; purchase actions and schedule ownership stay with the parent so embedded content cannot bypass selected pricing or enrollment.
 - Program-page YouTube videos use privacy-enhanced URLs and the funnel frame mask; Vimeo and direct video playback remain unchanged.
+- Win-back exclusions (min price + excluded program slugs) live in app_settings key win_back_rules, checked server-side in checkout functions; no schema migrations available on the external Supabase.

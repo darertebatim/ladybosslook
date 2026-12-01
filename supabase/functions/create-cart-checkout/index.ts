@@ -2,7 +2,7 @@ import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import Stripe from "https://esm.sh/stripe@14.21.0?target=deno";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { checkProgramRegionBlocks } from "../_shared/region-restriction.ts";
-import { getActiveWinBackCredit, createWinBackCoupon } from "../_shared/win-back-credit.ts";
+import { getActiveWinBackCredit, createWinBackCoupon, getWinBackRules, winBackAllowed } from "../_shared/win-back-credit.ts";
 const __safeOrigin = (o: string | null) => { const d = 'https://ladybosslook.com'; if (!o) return d; try { const u = new URL(o); const h = u.hostname; if ((u.protocol === 'https:' && (h === 'ladybosslook.com' || h === 'www.ladybosslook.com' || h.endsWith('.lovable.app'))) || (u.protocol === 'http:' && h === 'localhost')) return u.origin; } catch { /* ignore */ } return d; };
 
 
@@ -230,7 +230,9 @@ serve(async (req) => {
     let winBackCouponId: string | null = null;
     let winBackCreditId: string | null = null;
     try {
-      const credit = await getActiveWinBackCredit(supabase, user.id);
+      const rules = await getWinBackRules(supabase);
+      const credit = programSlugs.every((s: string) => winBackAllowed(rules, s, cartChargeTotal))
+        ? await getActiveWinBackCredit(supabase, user.id) : null;
       if (credit && programSlugs.some((s) => s !== credit.source_program_slug)) {
         winBackCouponId = await createWinBackCoupon(stripe, credit, { recurring: false, chargeAmount: cartChargeTotal });
         if (winBackCouponId) winBackCreditId = credit.id;

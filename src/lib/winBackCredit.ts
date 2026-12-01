@@ -84,3 +84,18 @@ export function paidUsdCents(orders: PaidOrderRow[]): number {
 export function hasUnconvertedForeignPayment(orders: PaidOrderRow[]): boolean {
   return orders.some((o) => !isFaceValue(o.currency));
 }
+
+// Mirrors winBackAllowed in supabase/functions/_shared/win-back-credit.ts.
+export const WIN_BACK_RULES_KEY = 'win_back_rules';
+export interface WinBackRules { min_price_cents: number; excluded_slugs: string[] }
+export function parseWinBackRules(value: string | null | undefined): WinBackRules {
+  try {
+    const v = value ? JSON.parse(value) : {};
+    return { min_price_cents: Number(v.min_price_cents) || 0, excluded_slugs: Array.isArray(v.excluded_slugs) ? v.excluded_slugs : [] };
+  } catch { return { min_price_cents: 0, excluded_slugs: [] }; }
+}
+/** Credit applies only to non-excluded programs whose total price is at least the minimum. */
+export function winBackAllowed(rules: WinBackRules, slug: string, totalPriceCents: number): boolean {
+  if (rules.excluded_slugs.includes(slug)) return false;
+  return totalPriceCents >= rules.min_price_cents;
+}

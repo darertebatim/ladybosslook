@@ -59,3 +59,9 @@ test('4-month $299 plan splits credit over 4 charges', () => {
   assert.equal(29900 - creditPerCharge(19700, true, 29900, 4), 24975);
   assert.equal(29900 - creditPerCharge(29700, true, 29900, 4), 22475);
 });
+
+import { winBackAllowed as allowed } from './winBackCredit';
+const rules = { min_price_cents: 10000, excluded_slugs: ['empowered-woman-coaching'] };
+test('exclusions: blocks excluded programs', () => assert.equal(allowed(rules, 'empowered-woman-coaching', 100000), false));
+test('exclusions: blocks payments under the minimum', () => assert.equal(allowed(rules, 'revenue', 5000), false));
+test('exclusions: allows other programs at or above the minimum', () => assert.equal(allowed(rules, 'revenue', 10000), true));

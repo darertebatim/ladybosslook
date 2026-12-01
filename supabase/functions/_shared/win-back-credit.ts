@@ -102,3 +102,23 @@ export async function createWinBackCoupon(
   });
   return coupon.id;
 }
+
+// Admin exclusions, stored in app_settings key 'win_back_rules' as JSON {min_price_cents, excluded_slugs}.
+export const WIN_BACK_RULES_KEY = 'win_back_rules';
+export interface WinBackRules { min_price_cents: number; excluded_slugs: string[] }
+
+export async function getWinBackRules(supabase: any): Promise<WinBackRules> {
+  try {
+    const { data } = await supabase.from('app_settings').select('value').eq('key', WIN_BACK_RULES_KEY).maybeSingle();
+    const v = data?.value ? JSON.parse(data.value) : {};
+    return { min_price_cents: Number(v.min_price_cents) || 0, excluded_slugs: Array.isArray(v.excluded_slugs) ? v.excluded_slugs : [] };
+  } catch {
+    return { min_price_cents: 0, excluded_slugs: [] };
+  }
+}
+
+/** Credit applies only to non-excluded programs whose total price is at least the minimum. */
+export function winBackAllowed(rules: WinBackRules, slug: string, totalPriceCents: number): boolean {
+  if (rules.excluded_slugs.includes(slug)) return false;
+  return totalPriceCents >= rules.min_price_cents;
+}
