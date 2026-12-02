@@ -23,3 +23,4 @@
 - Acquisition landing and program pages render AcquisitionSections; purchase actions and schedule ownership stay with the parent so embedded content cannot bypass selected pricing or enrollment.
 - Program-page YouTube videos use privacy-enhanced URLs and the funnel frame mask; Vimeo and direct video playback remain unchanged.
 - Win-back exclusions (min price + excluded program slugs) live in app_settings key win_back_rules, checked server-side in checkout functions; no schema migrations available on the external Supabase.
+- Shared rich-text link tooltips must respect Quill's hidden state and occupy document flow when visible so they never obscure following form fields.

@@ -164,8 +164,12 @@ export function RichTextEditor({ value, onChange, placeholder, className, imageB
           font-style: normal;
         }
         .ql-container .ql-tooltip {
-          left: 0.5rem !important;
-          right: 0.5rem;
+          position: relative;
+          top: auto !important;
+          left: auto !important;
+          right: auto;
+          transform: none;
+          margin: 0.5rem;
           width: auto;
           max-width: calc(100% - 1rem);
           display: flex;
@@ -174,6 +178,9 @@ export function RichTextEditor({ value, onChange, placeholder, className, imageB
           gap: 0.375rem;
           white-space: normal;
           direction: ltr;
+        }
+        .ql-container .ql-tooltip.ql-hidden {
+          display: none;
         }
         .ql-container .ql-tooltip a {
           flex: 1 1 12rem;
