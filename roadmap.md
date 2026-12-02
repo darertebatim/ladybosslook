@@ -40,3 +40,5 @@
 - [x] Restore privacy-safe registrant details for thank-you-page WhatsApp prefill using private signup links; email-only lookups stay blocked and the mocked mobile flow passes.
 - [x] Confirm repeat webinar registrations and scope gift-email deduplication to one send per email per campaign round; 11 focused tests pass.
 - [x] Update both Start Ads follow-up offer links to December Special and second follow-up WhatsApp message to course enrollment; two destination tests pass and email sender deployed without sending emails.
+
+- [x] Update IG Free follow-ups and Start Ads campaign emails to O.M.T (Offer, Message, Track); destination tests pass and all three senders deployed without sending emails.
