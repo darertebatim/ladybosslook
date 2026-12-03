@@ -613,6 +613,7 @@ const App = () => (
                   {!isNativeApp() && <Route path="/l/customerwithigads" element={<CustomerWithIgAdsLanding />} />}
                   {!isNativeApp() && <Route path="/l/igadsprogram" element={<IgAdsProgramLanding />} />}
                   {!isNativeApp() && <Route path="/l/igadsvsl" element={<IgAdsProgramLanding variant="short" />} />}
+                  <Route path="/l/igadsvsl/:tierSlug" element={<IgAdsProgramLanding variant="short" />} />
                   <Route path="/l/startads" element={<StartAdsLanding />} />
                   <Route path="/l/startads/thankyou" element={<StartAdsThankYou />} />
                   {!isNativeApp() && <Route path="/l/igfreewebinar" element={<IgAdsLanding basePath="/l/igfreewebinar" campaign={IGFREE_WEBINAR} />} />}

@@ -44,3 +44,4 @@
 - [x] Update IG Free follow-ups and Start Ads campaign emails to O.M.T (Offer, Message, Track); destination tests pass and all three senders deployed without sending emails.
 - [x] Remove all email-reply invitations from PowerFree confirmation, reminders, nurture, follow-ups, gifts and recovery emails; nine templates rendered cleanly, five delivery tests passed, and four senders deployed without sending emails.
 - [x] Add IG Free gift form with email/business, WhatsApp message and checklist short link; desktop/mobile submission and PDF verified, follow-up emails unchanged.
+- [x] Add VSL pricing sub-links using existing program offer prices and labels; verified actual $297 Webinar special offer and tier in mobile/desktop guest cart, unknown offers rejected.

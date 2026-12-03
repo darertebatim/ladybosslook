@@ -1,5 +1,9 @@
 import { AcquisitionSections } from "@/components/programs/AcquisitionSections";
 import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { Navigate, useParams } from "react-router-dom";
+import { useCart } from "@/hooks/useCart";
+import { resolveVslProgramOffer } from "@/lib/vslProgramOffer";
 import { Helmet } from "react-helmet-async";
 import { toast } from "sonner";
 import {
@@ -22,21 +26,18 @@ const SHORT_VSL_ID = "THvut8z-cOg";
 
 const fa = (n: number) => n.toLocaleString("fa-IR");
 
-function useProgramPrice() {
-  const [price, setPrice] = useState<{ now: number; was: number }>({ now: 197, was: 497 });
-  useEffect(() => {
-    supabase
-      .from("program_catalog")
-      .select("price_amount, original_price")
-      .eq("slug", PROGRAM_SLUG)
-      .maybeSingle()
-      .then(({ data }) => {
-        if (data?.price_amount) {
-          setPrice({ now: data.price_amount / 100, was: data.original_price ? data.original_price / 100 : 497 });
-        }
-      });
-  }, []);
-  return price;
+function useProgramPrice(tierSlug?: string) {
+  const query = useQuery({
+    queryKey: ["vsl-program-pricing", PROGRAM_SLUG],
+    queryFn: async () => {
+      const { data, error } = await supabase.from("program_catalog")
+        .select("title, price_amount, original_price, price_presets, payment_type, deposit_price")
+        .eq("slug", PROGRAM_SLUG).eq("is_active", true).maybeSingle();
+      if (error) throw error;
+      return data;
+    },
+  });
+  return { ...query, offer: query.data ? resolveVslProgramOffer(query.data, tierSlug) : null };
 }
 
 const CURRENCY_NOTE = "قیمت‌ها به دلار آمریکا (USD) است؛ اگر از کانادا با کارت کانادایی پرداخت کنی، بانکت مبلغ رو به دلار کانادا تبدیل می‌کنه.";
@@ -122,7 +123,10 @@ export default function IgAdsProgramLanding({ variant = "long" }: { variant?: "l
   const isShort = variant === "short";
   const VSL_ID = isShort ? SHORT_VSL_ID : LONG_VSL_ID;
   const vslCover = isShort ? vslCoverShort : vslCoverLong;
-  const price = useProgramPrice();
+  const { tierSlug } = useParams<{ tierSlug?: string }>();
+  const pricing = useProgramPrice(tierSlug);
+  const price = pricing.offer ?? { now: 0, was: 0, label: "", badge: "", paymentOption: null };
+  const { addToCart, isAdding } = useCart();
   const schedule = useNextRoundSchedule();
   const [loading, setLoading] = useState(false);
   const [playing, setPlaying] = useState(false);
@@ -142,6 +146,16 @@ export default function IgAdsProgramLanding({ variant = "long" }: { variant?: "l
   }, []);
 
   const checkout = async () => {
+    if (!pricing.offer || !pricing.data) return;
+    if (tierSlug) {
+      trackInitiateCheckout({ content_name: PROGRAM_SLUG, value: price.now, currency: "USD" });
+      addToCart({
+        slug: PROGRAM_SLUG, title: pricing.data.title,
+        price_amount: Math.round(price.now * 100), payment_type: pricing.data.payment_type,
+        deposit_price: pricing.data.deposit_price, payment_option: price.paymentOption,
+      });
+      return;
+    }
     setLoading(true);
     try {
       trackInitiateCheckout({ content_name: PROGRAM_SLUG, value: price.now, currency: "USD" });
@@ -158,6 +172,10 @@ export default function IgAdsProgramLanding({ variant = "long" }: { variant?: "l
     }
   };
 
+  if (pricing.isLoading) return <div className="flex min-h-screen items-center justify-center bg-background"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
+  if (pricing.isError) return <div dir="rtl" className="flex min-h-screen flex-col items-center justify-center gap-4 bg-background font-farsi text-foreground"><p>دریافت قیمت با مشکل مواجه شد.</p><Button onClick={() => pricing.refetch()}>تلاش دوباره</Button></div>;
+  if (!pricing.offer) return <Navigate to="/404" replace />;
+
   return (
     <div dir="rtl" className="min-h-screen bg-background font-farsi text-foreground">
       <Helmet>
@@ -172,7 +190,7 @@ export default function IgAdsProgramLanding({ variant = "long" }: { variant?: "l
       {/* Top offer bar */}
       <div className="bg-primary px-4 py-2.5 text-center text-sm font-bold text-primary-foreground">
         <Sparkles className="ml-1 inline h-4 w-4" />
-        پیشنهاد ویژه رونمایی: {fa(discount)}٪ تخفیف — فقط برای بیزینس‌های فارسی‌زبان آمریکا و کانادا
+        {price.label || "پیشنهاد ویژه رونمایی"}: {fa(discount)}٪ تخفیف — فقط برای بیزینس‌های فارسی‌زبان آمریکا و کانادا
       </div>
 
       {/* Hero */}
@@ -242,7 +260,8 @@ export default function IgAdsProgramLanding({ variant = "long" }: { variant?: "l
               })}
             </div>
             <div className="mt-4">
-              <CTA onClick={checkout} loading={loading} price={price.now} was={price.was} />
+              {price.label && <p className="mb-3 text-sm font-bold text-primary">{price.label}{price.badge ? ` — ${price.badge}` : ""}</p>}
+              <CTA onClick={checkout} loading={loading || isAdding} price={price.now} was={price.was} />
               {isShort ? (
                 <div dir="ltr" className="mt-3 flex items-center justify-center gap-2 whitespace-nowrap text-[11px] font-medium text-foreground/75">
                   <span className="flex items-center gap-1"><Lock className="h-3 w-3" />Secure payment · <span className="font-bold text-[#635BFF]">Stripe</span></span>
@@ -288,7 +307,7 @@ export default function IgAdsProgramLanding({ variant = "long" }: { variant?: "l
             {discount > 0 && <p className="mt-2 inline-block rounded-full bg-primary px-4 py-1 text-sm font-bold text-primary-foreground">{fa(discount)}٪ تخفیف رونمایی</p>}
             <p className="mt-3 text-xs leading-6 opacity-80">{CURRENCY_NOTE}</p>
             <div className="mt-6">
-              <CTA onClick={checkout} loading={loading} price={price.now} was={price.was} />
+              <CTA onClick={checkout} loading={loading || isAdding} price={price.now} was={price.was} />
             </div>
             <p className="mt-3 text-xs opacity-70">هزینه اجرای تبلیغات جداست و به بودجه‌ای که خودت انتخاب می‌کنی بستگی داره.</p>
           </div>
@@ -303,7 +322,7 @@ export default function IgAdsProgramLanding({ variant = "long" }: { variant?: "l
             یا می‌تونی از روشی استفاده کنی که برای بیش از ۲۰۰ بیزینس جواب داده، با پشتیبانی کنارت، و در کمتر از یک ماه سیستم جذب مشتری خودت رو راه بندازی.
           </p>
           <div className="mt-8">
-            <CTA onClick={checkout} loading={loading} price={price.now} was={price.was} />
+            <CTA onClick={checkout} loading={loading || isAdding} price={price.now} was={price.was} />
           </div>
           <p className="mt-3 text-sm text-muted-foreground">۳۰ روز ضمانت بازگشت وجه · پرداخت امن با Stripe</p>
         </div>
@@ -316,8 +335,8 @@ export default function IgAdsProgramLanding({ variant = "long" }: { variant?: "l
             <p className="text-xs text-muted-foreground line-through">{fa(price.was)}$</p>
             <p className="text-xl font-black text-primary">{fa(price.now)}$</p>
           </div>
-          <Button onClick={checkout} disabled={loading} className="h-12 flex-1 rounded-2xl text-base font-extrabold active:scale-[0.98]">
-            {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : "ثبت‌نام در دوره"}
+          <Button onClick={checkout} disabled={loading || isAdding} className="h-12 flex-1 rounded-2xl text-base font-extrabold active:scale-[0.98]">
+            {loading || isAdding ? <Loader2 className="h-5 w-5 animate-spin" /> : "ثبت‌نام در دوره"}
           </Button>
         </div>
       </div>
