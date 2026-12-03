@@ -244,6 +244,7 @@ const ThankYouSixTraps = lazy(() => import("@/pages/ThankYouSixTraps"));
 const IgAdsLanding = lazy(() => import("@/pages/IgAdsLanding"));
 const ThankYouIgAds = lazy(() => import("@/pages/ThankYouIgAds"));
 const IgAdsGifts = lazy(() => import("@/pages/IgAdsGifts"));
+const IgFreeWebinarGifts = lazy(() => import("@/pages/IgFreeWebinarGifts"));
 const StartAdsLanding = lazy(() => import("@/pages/StartAdsLanding"));
 const IgAdsProgramLanding = lazy(() => import("@/pages/IgAdsProgramLanding"));
 const StartAdsThankYou = lazy(() => import("@/pages/StartAdsThankYou"));
@@ -271,6 +272,8 @@ const ApertureRouter = lazy(() => import("@/aperture/router"));
 // Eagerly imported (small, always needed)
 import CalendarRedirect from "@/components/CalendarRedirect";
 import Redirect from "@/components/Redirect";
+import adsLostChecklist from "@/assets/ads-lost-checklist.pdf.asset.json";
+import { IG_ADS_CHECKLIST_PATH } from "@/lib/igFreeGiftMessage";
 import Index from "@/pages/Index";
 import Overview from "@/pages/admin/Overview";
 
@@ -614,6 +617,8 @@ const App = () => (
                   <Route path="/l/startads/thankyou" element={<StartAdsThankYou />} />
                   {!isNativeApp() && <Route path="/l/igfreewebinar" element={<IgAdsLanding basePath="/l/igfreewebinar" campaign={IGFREE_WEBINAR} />} />}
                   {!isNativeApp() && <Route path="/l/igfreewebinar/thankyou" element={<ThankYouIgAds campaign={IGFREE_WEBINAR} />} />}
+                  <Route path="/l/igfreewebinar/gifts" element={<IgFreeWebinarGifts />} />
+                  <Route path={IG_ADS_CHECKLIST_PATH} element={<Redirect to={adsLostChecklist.url} />} />
                   <Route path="/r/powerfree" element={<IgAdsLanding basePath="/r/powerfree" campaign={POWERFREE_WEBINAR} />} />
                   <Route path="/r/powerfree/thankyou" element={<ThankYouIgAds campaign={POWERFREE_WEBINAR} />} />
                   {!isNativeApp() && <Route path="/r/powerfree/gifts" element={<IgAdsGifts campaign={POWERFREE_WEBINAR} />} />}

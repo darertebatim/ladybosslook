@@ -24,3 +24,4 @@
 - Program-page YouTube videos use privacy-enhanced URLs and the funnel frame mask; Vimeo and direct video playback remain unchanged.
 - Win-back exclusions (min price + excluded program slugs) live in app_settings key win_back_rules, checked server-side in checkout functions; no schema migrations available on the external Supabase.
 - Shared rich-text link tooltips must respect Quill's hidden state and occupy document flow when visible so they never obscure following form fields.
+- IG Free's WhatsApp gift form is separate from the shared email-delivery gift page; validate and encode its message in igFreeGiftMessage and resolve the checklist short link from the asset pointer so other campaigns and gift-email automations remain unchanged.
