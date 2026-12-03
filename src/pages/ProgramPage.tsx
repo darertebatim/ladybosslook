@@ -5,7 +5,8 @@ import { TrackedIframe, TrackedVideo } from "@/components/TrackedIframe";
 import { useEffect, useState, Fragment } from 'react';
 import { useParams, Navigate, Link, useNavigate } from 'react-router-dom';
 import { supabase, browserTimezone } from '@/integrations/supabase/client';
-import { Loader2, Check, MessageCircle, ShoppingCart, Clock, ArrowLeft, Calendar, Video, ShieldCheck, Lock, Play } from 'lucide-react';
+import { Loader2, Check, MessageCircle, ShoppingCart, Clock, ArrowLeft, ShieldCheck, Lock, Play } from 'lucide-react';
+import { RoundDetailsCard } from '@/components/programs/RoundDetailsCard';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import Navigation from '@/components/ui/navigation';
@@ -656,51 +657,24 @@ const ProgramPage = () => {
                   </Card>
 
                   {/* Active Round Details — directly beneath the pricing card */}
-                  {showRoundDetails && (
-                    <div className="mt-4 rounded-xl bg-[hsl(var(--tint-peach,25_100%_96%))] border border-primary/10 shadow-sm p-4 space-y-2">
-                      <div className="flex items-center gap-2">
-                        <Calendar className="h-4 w-4 text-primary" />
-                        <p className="text-sm font-semibold">
-                          {autoEnrollRound.round_name || 'Upcoming Round'}
-                        </p>
-                      </div>
-                      <div className="space-y-0.5 text-sm">
-                        {(() => {
-                          const sessionDateStr = autoEnrollRound.first_session_date || autoEnrollRound.start_date;
-                          if (!sessionDateStr) return null;
-                          const sessionDate = sessionDateStr.includes('T')
-                            ? new Date(sessionDateStr)
-                            : new Date(sessionDateStr + 'T00:00:00');
-                          if (isNaN(sessionDate.getTime())) return null;
-                          return (
-                            <>
-                              <p className="text-muted-foreground">
-                                Starts <span className="font-medium text-foreground">{format(sessionDate, 'EEEE, MMMM d, yyyy')}</span>
-                              </p>
-                              {sessionDateStr.includes('T') && format(sessionDate, 'h:mm a') !== '12:00 AM' && (
-                                <p className="text-muted-foreground">
-                                  Time <span className="font-medium text-foreground">{formatSessionTime(sessionDate)}</span>
-                                </p>
-                              )}
-                            </>
-                          );
-                        })()}
-                        {autoEnrollRound.first_session_duration ? (
-                          <p className="text-muted-foreground">
-                            Duration <span className="font-medium text-foreground">{autoEnrollRound.first_session_duration} min</span>
-                          </p>
-                        ) : null}
-                        {autoEnrollRound.google_meet_link ? (
-                          <p className="text-muted-foreground">
-                            Meeting on{' '}
-                            <span className="inline-flex items-center gap-1 font-medium text-foreground">
-                              <Video className="h-3.5 w-3.5" /> Google Meet
-                            </span>
-                          </p>
-                        ) : null}
-                      </div>
-                    </div>
-                  )}
+                  {showRoundDetails && (() => {
+                    const sessionDateStr = autoEnrollRound.first_session_date || autoEnrollRound.start_date;
+                    const sessionDate = sessionDateStr
+                      ? (sessionDateStr.includes('T') ? new Date(sessionDateStr) : new Date(sessionDateStr + 'T00:00:00'))
+                      : null;
+                    const validDate = sessionDate && !isNaN(sessionDate.getTime()) ? sessionDate : null;
+                    const hasTime = !!sessionDateStr && sessionDateStr.includes('T') && !!validDate && format(validDate, 'h:mm a') !== '12:00 AM';
+                    return (
+                      <RoundDetailsCard
+                        className="mt-4"
+                        roundName={autoEnrollRound.round_name || 'Upcoming Round'}
+                        dateLabel={validDate ? format(validDate, 'EEEE, MMMM d, yyyy') : null}
+                        timeLabel={hasTime && validDate ? formatSessionTime(validDate) : null}
+                        durationMin={autoEnrollRound.first_session_duration}
+                        hasMeet={!!autoEnrollRound.google_meet_link}
+                      />
+                    );
+                  })()}
                 </div>
 
 

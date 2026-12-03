@@ -2,7 +2,8 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import confetti from 'canvas-confetti';
-import { Sparkles, Loader2, Smartphone, Mail, MessageCircle, CheckCircle2, Calendar, Video, Apple, Play } from 'lucide-react';
+import { Sparkles, Loader2, Smartphone, Mail, MessageCircle, CheckCircle2, Calendar, Apple, Play } from 'lucide-react';
+import { RoundDetailsCard } from '@/components/programs/RoundDetailsCard';
 import { format } from 'date-fns';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -542,35 +543,15 @@ export default function PaymentSuccess() {
               } catch { return ''; }
             })();
             return (
-              <div className="mt-5 bg-[#FFF6EC] rounded-3xl p-5 border border-[#F08A3E]/20">
-                <div className="flex items-center gap-2 mb-3">
-                  <Calendar className="h-4 w-4 text-[#F08A3E]" />
-                  <h2 className="text-[15px] font-bold text-[#1a1f3d]">
-                    {roundInfo.round_name || 'Upcoming Round'}
-                  </h2>
-                </div>
-                <div className="space-y-1.5 text-[14px]">
-                  {validDate && (
-                    <p className="text-[#1a1f3d]/70">
-                      Starts <span className="font-semibold text-[#1a1f3d]">{format(validDate, 'EEEE, MMMM d, yyyy')}</span>
-                    </p>
-                  )}
-                  {hasTime && validDate && (
-                    <p className="text-[#1a1f3d]/70">
-                      Time <span className="font-semibold text-[#1a1f3d]">{format(validDate, 'h:mm a')}{tzAbbr ? ` ${tzAbbr}` : ''}</span>
-                    </p>
-                  )}
-                  {roundInfo.first_session_duration && (
-                    <p className="text-[#1a1f3d]/70">
-                      Duration <span className="font-semibold text-[#1a1f3d]">{roundInfo.first_session_duration} min</span>
-                    </p>
-                  )}
-                  <p className="text-[#1a1f3d]/70 inline-flex items-center gap-1.5">
-                    <Video className="h-3.5 w-3.5 text-[#F08A3E]" />
-                    <span className="font-semibold text-[#1a1f3d]">Google Meet</span>
-                  </p>
-                </div>
-              </div>
+              <RoundDetailsCard
+                tone="light"
+                className="mt-5"
+                roundName={roundInfo.round_name || 'Upcoming Round'}
+                dateLabel={validDate ? format(validDate, 'EEEE, MMMM d, yyyy') : null}
+                timeLabel={hasTime && validDate ? `${format(validDate, 'h:mm a')}${tzAbbr ? ` ${tzAbbr}` : ''}` : null}
+                durationMin={roundInfo.first_session_duration}
+                hasMeet={true}
+              />
             );
           })()}
 

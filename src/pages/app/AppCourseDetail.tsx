@@ -58,6 +58,7 @@ const LANGUAGE_LABELS: Record<string, string> = {
   spanish: "Spanish",
 };
 import { BackButton } from "@/components/app/BackButton";
+import { RoundDetailsCard } from "@/components/programs/RoundDetailsCard";
 import { downloadICSFile, generateICSFile } from "@/utils/calendar";
 import {
   addEventToCalendar,
@@ -1792,64 +1793,31 @@ const AppCourseDetail = () => {
                           )}
 
                           {/* Active Round Details — shown for programs with auto-enrollment */}
-                          {autoEnrollRound && (
-                            <div className="rounded-2xl bg-[hsl(var(--tint-peach))] shadow-ios p-4 space-y-3">
-                              <div className="flex items-center gap-2">
-                                <Calendar className="h-4 w-4 text-[hsl(var(--brand-primary))]" />
-                                <p className="text-sm font-semibold text-fg-warm">
-                                  {autoEnrollRound.round_name || "Upcoming Round"}
-                                </p>
-                              </div>
-                              <div className="space-y-1">
-                                {(() => {
-                                  const sessionDateStr =
-                                    autoEnrollRound.first_session_date ||
-                                    autoEnrollRound.start_date;
-                                  if (!sessionDateStr) return null;
-                                  const sessionDate = sessionDateStr.includes("T")
-                                    ? new Date(sessionDateStr)
-                                    : new Date(sessionDateStr + "T00:00:00");
-                                  if (isNaN(sessionDate.getTime())) return null;
-                                  return (
-                                    <>
-                                      <p className="text-sm text-fg-warm-muted">
-                                        Starts{" "}
-                                        <span className="font-medium text-fg-warm">
-                                          {format(sessionDate, "EEEE, MMMM d, yyyy")}
-                                        </span>
-                                      </p>
-                                      {sessionDateStr.includes("T") &&
-                                        format(sessionDate, "h:mm a") !== "12:00 AM" && (
-                                          <p className="text-sm text-fg-warm-muted">
-                                            Time{" "}
-                                            <span className="font-medium text-fg-warm">
-                                              {formatSessionTime(sessionDate)}
-                                            </span>
-                                          </p>
-                                        )}
-                                    </>
-                                  );
-                                })()}
-                                {autoEnrollRound.first_session_duration ? (
-                                  <p className="text-sm text-fg-warm-muted">
-                                    Duration{" "}
-                                    <span className="font-medium text-fg-warm">
-                                      {autoEnrollRound.first_session_duration} min
-                                    </span>
-                                  </p>
-                                ) : null}
-                                {autoEnrollRound.google_meet_link ? (
-                                  <p className="text-sm text-fg-warm-muted">
-                                    Meeting on{" "}
-                                    <span className="inline-flex items-center gap-1 font-medium text-fg-warm">
-                                      <Video className="h-3.5 w-3.5" />
-                                      Google Meet
-                                    </span>
-                                  </p>
-                                ) : null}
-                              </div>
-                            </div>
-                          )}
+                          {autoEnrollRound && (() => {
+                            const sessionDateStr =
+                              autoEnrollRound.first_session_date || autoEnrollRound.start_date;
+                            const sessionDate = sessionDateStr
+                              ? (sessionDateStr.includes("T")
+                                  ? new Date(sessionDateStr)
+                                  : new Date(sessionDateStr + "T00:00:00"))
+                              : null;
+                            const validDate =
+                              sessionDate && !isNaN(sessionDate.getTime()) ? sessionDate : null;
+                            const hasTime =
+                              !!sessionDateStr &&
+                              sessionDateStr.includes("T") &&
+                              !!validDate &&
+                              format(validDate, "h:mm a") !== "12:00 AM";
+                            return (
+                              <RoundDetailsCard
+                                roundName={autoEnrollRound.round_name || "Upcoming Round"}
+                                dateLabel={validDate ? format(validDate, "EEEE, MMMM d, yyyy") : null}
+                                timeLabel={hasTime && validDate ? formatSessionTime(validDate) : null}
+                                durationMin={autoEnrollRound.first_session_duration}
+                                hasMeet={!!autoEnrollRound.google_meet_link}
+                              />
+                            );
+                          })()}
 
 
                           {/* What's Included */}
