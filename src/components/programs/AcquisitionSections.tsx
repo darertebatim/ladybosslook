@@ -3,7 +3,7 @@ import { Check, X, Shield, Play, Video, BookOpen, MessageCircle, Calendar, Targe
   PenLine, Megaphone, TrendingUp, Gift, Clock, Users, BarChart3, Rocket, Wallet, Repeat } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 const fa = (n: number) => n.toLocaleString("fa-IR");
-export type AcquisitionSession = { date: string; pt: string; et: string };
+export type AcquisitionSession = { date: string; pt: string; et: string; startUtc?: number };
 function SectionTitle({ eyebrow, title, sub }: { eyebrow?: string; title: string; sub?: string }) {
   return (
     <div className="mx-auto mb-6 max-w-md text-center">

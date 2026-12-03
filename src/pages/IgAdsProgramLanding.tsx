@@ -42,7 +42,7 @@ function useProgramPrice(tierSlug?: string) {
 
 const CURRENCY_NOTE = "قیمت‌ها به دلار آمریکا (USD) است؛ اگر از کانادا با کارت کانادایی پرداخت کنی، بانکت مبلغ رو به دلار کانادا تبدیل می‌کنه.";
 
-type Session = { date: string; pt: string; et: string };
+type Session = { date: string; pt: string; et: string; startUtc: number };
 
 /** 4 weekly live sessions of the round buyers are auto-enrolled into (fallback: next upcoming round). */
 function useNextRoundSchedule() {
@@ -79,13 +79,27 @@ function useNextRoundSchedule() {
         const t = (tz: string) => new Intl.DateTimeFormat("fa-IR", { timeZone: tz, hour: "numeric", minute: "2-digit" });
         setSessions([0, 1, 2, 3].map((w) => {
           const at = new Date(first + w * 7 * 86400000);
-          return { date: d("America/Los_Angeles").format(at), pt: t("America/Los_Angeles").format(at), et: t("America/New_York").format(at) };
+          return { date: d("America/Los_Angeles").format(at), pt: t("America/Los_Angeles").format(at), et: t("America/New_York").format(at), startUtc: at.getTime() };
         }));
       });
   }, []);
   return sessions;
 }
 
+
+/** "وقت محلی شما" pill text: Persian time · English city, from the visitor's browser timezone. */
+function localTimePill(startUtc?: number): string {
+  if (!startUtc) return "";
+  try {
+    const at = new Date(startUtc);
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+    const city = tz.includes("/") ? tz.split("/").pop()!.replace(/_/g, " ") : tz;
+    const time = new Intl.DateTimeFormat("fa-IR", { hour: "numeric", minute: "2-digit" }).format(at);
+    return [time, city].filter(Boolean).join(" · ");
+  } catch {
+    return "";
+  }
+}
 
 function CTA({ onClick, loading, price, was, className = "" }: { onClick: () => void; loading: boolean; price: number; was: number; className?: string }) {
   return (
@@ -281,9 +295,14 @@ export default function IgAdsProgramLanding({ variant = "long" }: { variant?: "l
           {schedule.length > 0 && (
             <div className="mt-6 rounded-3xl bg-card p-4 text-right shadow-ios">
               <p className="flex items-center gap-1.5 text-base font-extrabold text-foreground"><Calendar className="h-5 w-5 text-primary" /> جلسه اول: {schedule[0].date}</p>
-              <div className="mt-2.5 flex flex-wrap gap-1.5 text-xs font-bold">
-                <span className="rounded-full bg-secondary px-2.5 py-1 text-foreground">🇺🇸🇨🇦 غرب: <span className="text-primary">{schedule[0].pt}</span></span>
-                <span className="rounded-full bg-secondary px-2.5 py-1 text-foreground">🇺🇸🇨🇦 شرق: <span className="text-primary">{schedule[0].et}</span></span>
+              <div className="mt-3 rounded-2xl bg-secondary px-3 py-2.5">
+                <div className="flex flex-wrap gap-1.5 text-xs font-bold">
+                  <span className="rounded-full bg-card px-2.5 py-1 text-foreground">🇺🇸🇨🇦 غرب: <span className="text-primary">{schedule[0].pt}</span></span>
+                  <span className="rounded-full bg-card px-2.5 py-1 text-foreground">🇺🇸🇨🇦 شرق: <span className="text-primary">{schedule[0].et}</span></span>
+                  {localTimePill(schedule[0].startUtc) && (
+                    <span className="rounded-full bg-card px-2.5 py-1 text-foreground">🕒 وقت محلی شما: <span className="text-primary">{localTimePill(schedule[0].startUtc)}</span></span>
+                  )}
+                </div>
               </div>
               <p className="mt-3 text-xs leading-6 text-foreground/80">جلسه‌ها هفتگی و آنلاین در گوگل میت برگزار میشن و ضبط هر جلسه روز بعد در اپ در دسترسه.</p>
             </div>
