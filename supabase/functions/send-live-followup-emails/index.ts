@@ -5,6 +5,7 @@
 import { isInternalOrAdmin, deny } from "../_shared/caller-auth.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { registeredGiftEmails, webinarRoundKey, webinarRoundKeys } from "../_shared/webinar-campaign.ts";
+import { liveFollowupsEnabled } from "../_shared/live-followup-policy.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -318,6 +319,10 @@ async function sendBatch(payload: any[]): Promise<{ ids: (string | null)[] } | n
 }
 
 async function processRound(round: any, kind: Kind, testEmail?: string) {
+  // Also block manual/test requests before markers, recipient lookup or delivery.
+  if (!liveFollowupsEnabled(round.program_slug)) {
+    return { round: round.round_name, kind, recipients: 0, sent: 0, failed: 0, skipped: "Campaign follow-ups disabled" };
+  }
   const sessionStart = new Date(round.first_session_date);
   const markerKey = `live_followup_${round.id}_${kind}`;
   const roundKey = webinarRoundKey(round);
@@ -449,21 +454,7 @@ Deno.serve(async (req) => {
         if (error) throw error;
         for (const r of data || []) rounds.push({ ...r, _kind: kind });
       }
-      // IG Free Webinar: email 1 at 9 AM LA the morning after, email 2 24h later.
-      const { data: igf, error: igfErr } = await supabase
-        .from("program_rounds")
-        .select("id, round_name, round_number, first_session_date, program_slug")
-        .eq("program_slug", "igfreewebinar")
-        .gte("first_session_date", new Date(now - 4 * 86400_000).toISOString())
-        .lte("first_session_date", new Date(now).toISOString());
-      if (igfErr) throw igfErr;
-      for (const r of igf || []) {
-        const first = morningAfter(new Date(r.first_session_date)).getTime();
-        const due: Record<Kind, number> = { "3h": first, "24h": first + 24 * 3600_000 };
-        for (const kind of kinds) {
-          if (now >= due[kind] && now < due[kind] + 6 * 3600_000) rounds.push({ ...r, _kind: kind });
-        }
-      }
+      // IG Free's former Start Ads invitation follow-ups are disabled.
     }
 
     const results = [];

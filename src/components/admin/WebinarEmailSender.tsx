@@ -159,8 +159,8 @@ export function WebinarEmailSender({ campaignKey, programSlug, sources, signupPa
     { kind: 'morning', campaign: 'webinar_day', label: 'Morning of the webinar' },
     { kind: 'onehour', campaign: 'webinar_day', label: '1 hour before' },
     { kind: 'start', campaign: 'webinar_day', label: 'Starting now' },
-    { kind: '3h', campaign: 'live_followup', label: 'Follow-up +3h' },
-    { kind: '24h', campaign: 'live_followup', label: 'Follow-up +24h' },
+    { kind: '3h', campaign: 'live_followup', label: programSlug === 'igfreewebinar' ? 'Follow-up 1 — Disabled' : 'Follow-up +3h' },
+    { kind: '24h', campaign: 'live_followup', label: programSlug === 'igfreewebinar' ? 'Follow-up 2 — Disabled' : 'Follow-up +24h' },
   ];
 
   const kindStats = (kind: string, campaign: string) => {
