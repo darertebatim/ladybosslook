@@ -6,16 +6,19 @@ import { cn } from "@/lib/utils";
  * Mirrors the first-session box on the acquisition landing pages:
  * a card with a bold title row, then a peach row holding white pills.
  *
+ * The "Time" pill is always the official Los Angeles (Pacific) time, since
+ * sessions are scheduled in PT. "Your local time" converts that instant to
+ * the visitor's own timezone.
+ *
  * tone="light" forces the light-mode palette so the card can sit on
  * pages that are always light (e.g. the payment success page).
  */
 type RoundDetailsCardProps = {
   roundName?: string | null;
   dateLabel?: string | null;
-  timeLabel?: string | null;
   durationMin?: number | string | null;
   hasMeet?: boolean;
-  /** Real session start; when given, a "Your local time" pill is shown. */
+  /** Real session start; drives the PT "Time" pill and the local-time pill. */
   startDate?: Date | null;
   className?: string;
   tone?: "theme" | "light";
@@ -28,6 +31,26 @@ const LIGHT_TOKENS = {
   "--primary": "10 80% 55%",
   "--foreground": "230 15% 15%",
 } as React.CSSProperties;
+
+/** Format a session instant in Los Angeles (Pacific) time, e.g. "5:00 PM PDT". */
+function formatPacific(date: Date): string | null {
+  try {
+    const time = new Intl.DateTimeFormat("en-US", {
+      timeZone: "America/Los_Angeles",
+      hour: "numeric",
+      minute: "2-digit",
+      hour12: true,
+    }).format(date);
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone: "America/Los_Angeles",
+      timeZoneName: "short",
+    }).formatToParts(date);
+    const zone = parts.find((p) => p.type === "timeZoneName")?.value || "";
+    return zone ? `${time} ${zone}` : time;
+  } catch {
+    return null;
+  }
+}
 
 function Pill({ icon, label, value }: { icon: string; label?: string; value: string }) {
   return (
@@ -42,7 +65,6 @@ function Pill({ icon, label, value }: { icon: string; label?: string; value: str
 export function RoundDetailsCard({
   roundName,
   dateLabel,
-  timeLabel,
   durationMin,
   hasMeet,
   startDate,
@@ -54,14 +76,17 @@ export function RoundDetailsCard({
       ? `${durationMin} min`
       : null;
 
+  const hasStart = !!startDate && !isNaN(startDate.getTime());
+  const timeLabel = hasStart ? formatPacific(startDate as Date) : null;
+
   let localLabel: string | null = null;
-  if (timeLabel && startDate && !isNaN(startDate.getTime())) {
+  if (hasStart) {
     try {
       const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
       const city = tz?.split("/").pop()?.replace(/_/g, " ");
       const t = new Intl.DateTimeFormat("en-US", {
         weekday: "short", hour: "numeric", minute: "2-digit", timeZoneName: "short",
-      }).format(startDate);
+      }).format(startDate as Date);
       localLabel = city ? `${t} (${city})` : t;
     } catch { localLabel = null; }
   }

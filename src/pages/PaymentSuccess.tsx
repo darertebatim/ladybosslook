@@ -536,12 +536,6 @@ export default function PaymentSuccess() {
               : null;
             const validDate = sessionDate && !isNaN(sessionDate.getTime()) ? sessionDate : null;
             const hasTime = !!sessionDateStr && sessionDateStr.includes('T') && validDate && format(validDate, 'h:mm a') !== '12:00 AM';
-            const tzAbbr = (() => {
-              try {
-                return new Intl.DateTimeFormat('en-US', { timeZoneName: 'short' })
-                  .formatToParts(new Date()).find(p => p.type === 'timeZoneName')?.value || '';
-              } catch { return ''; }
-            })();
             return (
               <RoundDetailsCard
                 startDate={hasTime && validDate ? validDate : null}
@@ -549,7 +543,6 @@ export default function PaymentSuccess() {
                 className="mt-5"
                 roundName={roundInfo.round_name || 'Upcoming Round'}
                 dateLabel={validDate ? format(validDate, 'EEEE, MMMM d, yyyy') : null}
-                timeLabel={hasTime && validDate ? `${format(validDate, 'h:mm a')}${tzAbbr ? ` ${tzAbbr}` : ''}` : null}
                 durationMin={roundInfo.first_session_duration}
                 hasMeet={true}
               />

@@ -670,7 +670,6 @@ const ProgramPage = () => {
                         className="mt-4"
                         roundName={autoEnrollRound.round_name || 'Upcoming Round'}
                         dateLabel={validDate ? format(validDate, 'EEEE, MMMM d, yyyy') : null}
-                        timeLabel={hasTime && validDate ? formatSessionTime(validDate) : null}
                         durationMin={autoEnrollRound.first_session_duration}
                         hasMeet={!!autoEnrollRound.google_meet_link}
                       />
