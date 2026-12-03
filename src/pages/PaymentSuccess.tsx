@@ -544,6 +544,7 @@ export default function PaymentSuccess() {
             })();
             return (
               <RoundDetailsCard
+                startDate={hasTime && validDate ? validDate : null}
                 tone="light"
                 className="mt-5"
                 roundName={roundInfo.round_name || 'Upcoming Round'}

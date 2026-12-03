@@ -15,6 +15,8 @@ type RoundDetailsCardProps = {
   timeLabel?: string | null;
   durationMin?: number | string | null;
   hasMeet?: boolean;
+  /** Real session start; when given, a "Your local time" pill is shown. */
+  startDate?: Date | null;
   className?: string;
   tone?: "theme" | "light";
 };
@@ -43,6 +45,7 @@ export function RoundDetailsCard({
   timeLabel,
   durationMin,
   hasMeet,
+  startDate,
   className,
   tone = "theme",
 }: RoundDetailsCardProps) {
@@ -51,6 +54,18 @@ export function RoundDetailsCard({
       ? `${durationMin} min`
       : null;
 
+  let localLabel: string | null = null;
+  if (timeLabel && startDate && !isNaN(startDate.getTime())) {
+    try {
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      const city = tz?.split("/").pop()?.replace(/_/g, " ");
+      const t = new Intl.DateTimeFormat("en-US", {
+        weekday: "short", hour: "numeric", minute: "2-digit", timeZoneName: "short",
+      }).format(startDate);
+      localLabel = city ? `${t} (${city})` : t;
+    } catch { localLabel = null; }
+  }
+
   return (
     <div
       style={tone === "light" ? LIGHT_TOKENS : undefined}
@@ -58,14 +73,22 @@ export function RoundDetailsCard({
     >
       <p className="flex items-center gap-1.5 text-[15px] font-extrabold text-foreground">
         <Calendar className="h-5 w-5 shrink-0 text-primary" />
-        {roundName || "Upcoming Round"}
+        <span>
+          <span className="text-muted-foreground font-bold">Your Cohort: </span>
+          {roundName || "Upcoming Round"}
+        </span>
       </p>
       <div className="mt-3 rounded-2xl bg-secondary px-3 py-2.5">
-        <div className="flex flex-wrap gap-1.5 text-xs font-bold">
+        <div className="flex flex-col items-start gap-1.5 text-xs font-bold">
           {dateLabel && <Pill icon="📅" label="Starts:" value={dateLabel} />}
           {timeLabel && <Pill icon="🕒" label="Time:" value={timeLabel} />}
-          {duration && <Pill icon="⏱️" label="Duration:" value={duration} />}
-          {hasMeet && <Pill icon="🎥" value="Google Meet" />}
+          {localLabel && <Pill icon="📍" label="Your local time:" value={localLabel} />}
+          {(duration || hasMeet) && (
+            <div className="flex flex-wrap gap-1.5">
+              {duration && <Pill icon="⏱️" label="Duration:" value={duration} />}
+              {hasMeet && <Pill icon="🎥" value="Google Meet" />}
+            </div>
+          )}
         </div>
       </div>
     </div>

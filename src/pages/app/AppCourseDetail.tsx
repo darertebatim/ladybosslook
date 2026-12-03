@@ -1810,6 +1810,7 @@ const AppCourseDetail = () => {
                               format(validDate, "h:mm a") !== "12:00 AM";
                             return (
                               <RoundDetailsCard
+                                startDate={hasTime && validDate ? validDate : null}
                                 roundName={autoEnrollRound.round_name || "Upcoming Round"}
                                 dateLabel={validDate ? format(validDate, "EEEE, MMMM d, yyyy") : null}
                                 timeLabel={hasTime && validDate ? formatSessionTime(validDate) : null}
