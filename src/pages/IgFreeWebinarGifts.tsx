@@ -1,22 +1,20 @@
 import { useState } from "react";
-import { Gift, Mail, BriefcaseBusiness, MessageCircle, FileCheck2 } from "lucide-react";
+import { Gift, Mail, MessageCircle, FileCheck2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Textarea } from "@/components/ui/textarea";
 import { SEOHead } from "@/components/SEOHead";
 import { buildIgFreeGiftWhatsAppUrl, igFreeGiftSchema } from "@/lib/igFreeGiftMessage";
 
 export default function IgFreeWebinarGifts() {
   const [email, setEmail] = useState("");
-  const [business, setBusiness] = useState("");
-  const [errors, setErrors] = useState<{ email?: string; business?: string }>({});
+  const [errors, setErrors] = useState<{ email?: string }>({});
 
   function submit(event: React.FormEvent) {
     event.preventDefault();
-    const result = igFreeGiftSchema.safeParse({ email, business });
+    const result = igFreeGiftSchema.safeParse({ email });
     if (!result.success) {
       const fields = result.error.flatten().fieldErrors;
-      setErrors({ email: fields.email?.[0], business: fields.business?.[0] });
+      setErrors({ email: fields.email?.[0] });
       return;
     }
     setErrors({});
@@ -42,11 +40,6 @@ export default function IgFreeWebinarGifts() {
               <label htmlFor="gift-email" className="mb-2 flex items-center justify-between text-sm font-bold"><span className="flex items-center gap-2"><Mail className="h-4 w-4" /> ایمیل شما</span><span lang="en">Email</span></label>
               <Input id="gift-email" type="email" autoComplete="email" dir="ltr" value={email} onChange={e => { setEmail(e.target.value); setErrors(previous => ({ ...previous, email: undefined })); }} maxLength={255} placeholder="you@example.com" required aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? "gift-email-error" : undefined} className="h-12 text-base" />
               {errors.email && <p id="gift-email-error" role="alert" className="mt-2 text-sm text-destructive">{errors.email}</p>}
-            </div>
-            <div>
-              <label htmlFor="gift-business" className="mb-2 flex items-center justify-between text-sm font-bold"><span className="flex items-center gap-2"><BriefcaseBusiness className="h-4 w-4" /> بیزینس شما</span><span lang="en">Business</span></label>
-              <Textarea id="gift-business" dir="auto" value={business} onChange={e => { setBusiness(e.target.value); setErrors(previous => ({ ...previous, business: undefined })); }} maxLength={500} placeholder="نام بیزینس و کاری که انجام می‌دهید…" required aria-invalid={Boolean(errors.business)} aria-describedby={errors.business ? "gift-business-error" : undefined} className="min-h-28 resize-y text-base" />
-              {errors.business && <p id="gift-business-error" role="alert" className="mt-2 text-sm text-destructive">{errors.business}</p>}
             </div>
             <Button type="submit" className="h-14 w-full gap-2 bg-success text-success-foreground active:bg-success/90 text-base font-bold"><MessageCircle className="h-5 w-5" /> دریافت هدیه در واتساپ</Button>
           </form>
