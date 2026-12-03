@@ -280,19 +280,12 @@ export default function IgAdsProgramLanding({ variant = "long" }: { variant?: "l
 
           {schedule.length > 0 && (
             <div className="mt-6 rounded-3xl bg-card p-4 text-right shadow-ios">
-              <p className="flex items-center gap-1.5 text-base font-extrabold text-foreground"><Calendar className="h-5 w-5 text-primary" /> زمان جلسه‌های لایو دوره بعد</p>
-              <div className="mt-3 space-y-2">
-                {schedule.map((s, i) => (
-                  <div key={i} className="rounded-2xl bg-secondary px-3 py-2.5">
-                    <p className="text-sm font-extrabold text-foreground">جلسه {fa(i + 1)} — {s.date}</p>
-                    <div className="mt-1.5 flex flex-wrap gap-1.5 text-xs font-bold">
-                      <span className="rounded-full bg-card px-2.5 py-1 text-foreground">🇺🇸🇨🇦 غرب: <span className="text-primary">{s.pt}</span></span>
-                      <span className="rounded-full bg-card px-2.5 py-1 text-foreground">🇺🇸🇨🇦 شرق: <span className="text-primary">{s.et}</span></span>
-                    </div>
-                  </div>
-                ))}
+              <p className="flex items-center gap-1.5 text-base font-extrabold text-foreground"><Calendar className="h-5 w-5 text-primary" /> جلسه اول: {schedule[0].date}</p>
+              <div className="mt-2.5 flex flex-wrap gap-1.5 text-xs font-bold">
+                <span className="rounded-full bg-secondary px-2.5 py-1 text-foreground">🇺🇸🇨🇦 غرب: <span className="text-primary">{schedule[0].pt}</span></span>
+                <span className="rounded-full bg-secondary px-2.5 py-1 text-foreground">🇺🇸🇨🇦 شرق: <span className="text-primary">{schedule[0].et}</span></span>
               </div>
-              <p className="mt-3 text-xs leading-6 text-foreground/80">غرب = لس‌آنجلس/ونکوور · شرق = نیویورک/تورنتو. جلسه‌ها آنلاین در گوگل میت برگزار میشن و ضبط هر جلسه روز بعد در اپ در دسترسه.</p>
+              <p className="mt-3 text-xs leading-6 text-foreground/80">جلسه‌ها هفتگی و آنلاین در گوگل میت برگزار میشن و ضبط هر جلسه روز بعد در اپ در دسترسه.</p>
             </div>
           )}
         </div>

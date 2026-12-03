@@ -123,8 +123,8 @@ export function AcquisitionSections({ schedule = [], offerFooter }: { schedule?:
                   <w.icon className="h-6 w-6 text-primary" />
                 </div>
                 <h3 className="mt-3 text-lg font-extrabold">{w.title}</h3>
-                {schedule[i] && (
-                  <p className="mt-1 flex items-center gap-1.5 text-xs font-bold text-primary"><Calendar className="h-3.5 w-3.5" /> لایو: {schedule[i].date}</p>
+                {i === 0 && schedule[0] && (
+                  <p className="mt-1 flex items-center gap-1.5 text-xs font-bold text-primary"><Calendar className="h-3.5 w-3.5" /> لایو: {schedule[0].date}</p>
                 )}
                 <ul className="mt-3 space-y-2">
                   {w.items.map((it) => (
