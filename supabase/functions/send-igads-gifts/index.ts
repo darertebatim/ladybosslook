@@ -61,7 +61,7 @@ function buildHtml(unsubscribeUrl: string, isPower = false, isIgFree = false): s
               ممنون که در وبینار «${TOPIC}» همراه ما بودید! همان‌طور که قول داده بودیم، هدایای ویژه شما آماده است.
             </p>
             <p style="margin:0 0 16px;font-size:16px;line-height:1.9;color:#333;text-align:right;">
-              برای دریافت هدایا روی دکمه زیر بزنید. اگر هم سؤالی داشتید، از طریق چت اپ ریلو در خدمت شما هستیم (یا همین ایمیل را جواب بدهید).
+              برای دریافت هدایا روی دکمه زیر بزنید. اگر هم سؤالی داشتید، از طریق چت اپ ریلو در خدمت شما هستیم${isPower ? "." : " (یا همین ایمیل را جواب بدهید)."}
             </p>
           </td></tr>
           <tr><td style="padding:8px 28px 24px;"><table width="100%" cellpadding="0" cellspacing="0">

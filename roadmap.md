@@ -42,3 +42,4 @@
 - [x] Update both Start Ads follow-up offer links to December Special and second follow-up WhatsApp message to course enrollment; two destination tests pass and email sender deployed without sending emails.
 
 - [x] Update IG Free follow-ups and Start Ads campaign emails to O.M.T (Offer, Message, Track); destination tests pass and all three senders deployed without sending emails.
+- [x] Remove all email-reply invitations from PowerFree confirmation, reminders, nurture, follow-ups, gifts and recovery emails; nine templates rendered cleanly, five delivery tests passed, and four senders deployed without sending emails.

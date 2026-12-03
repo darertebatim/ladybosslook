@@ -94,7 +94,6 @@ const CAMPAIGNS: Record<string, Campaign> = {
       p("ساعت دقیق جلسه و لینک ورود رو توی صفحه وبینار گذاشتم 👇"),
     ].join(""),
     nextSessionShowTimes: false,
-    nextSessionAfterCta: p("سوالی داشتی؟ <strong>همین ایمیل رو جواب بده</strong> — خودم می‌خونم."),
   },
   sixtraps: {
     programSlug: "instagram6traps",
@@ -1026,7 +1025,7 @@ serve(async (req) => {
               : morningOf
                 ? c.subjects.morning
                 : c.subjects.reminder,
-        html: appendUnsubFooter(html, unsubUrl),
+        html: appendUnsubFooter(c.programSlug === "powerfree" ? html.replaceAll(" — یا همین ایمیل را جواب بده.", ".") : html, unsubUrl),
         headers: unsubHeaders(unsubUrl),
         tags: [{ name: "campaign", value: campaignKey }],
       });

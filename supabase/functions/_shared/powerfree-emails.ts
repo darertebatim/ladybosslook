@@ -1,5 +1,5 @@
 // PowerFree (Razie Ladyboss) webinar show-up emails — duplicated from Start Ads; copy to be customized.
-// Support happens by replying to the email (or in-app chat), like the IG Ads free webinar emails.
+// Support stays in-app; PowerFree emails must not invite email replies.
 
 export type PowerFreeKind = "confirm" | "reminder" | "morning" | "onehour" | "start" | "after3h" | "after24h" | "nurture1" | "nurture2";
 const PROGRAM_URL = "https://ladybosslook.com/ewc"; // کوچینگ زن قوی follow-up destination
@@ -60,14 +60,9 @@ export function buildPowerFreeHtml(i: PowerFreeEmailInput): string {
   const meet = i.meetUrl
     ? `${btn(i.meetUrl, "ورود به جلسه اول")}<p style="text-align:center;margin:0 0 8px;font-size:13px;"><a dir="ltr" href="${esc(i.meetUrl)}" style="color:#e11d48;word-break:break-all;">${esc(i.meetUrl)}</a></p>`
     : "";
-  const waBox = `
-    <div style="background:#fff7ed;border:2px solid #fdba74;border-radius:14px;padding:14px 16px;margin:18px 0;">
-      <p style="margin:0 0 8px;font-size:15px;font-weight:bold;">✉️ قدم دوم: جزئیاتت رو برای پشتیبانی بفرست</p>
-      ${p("کافیه <strong>همین ایمیل رو جواب بدی</strong> و اسم و شهرت رو بنویسی تا حضورت <strong>قطعی</strong> بشه و هر سوالی داشتی مستقیم با ما در ارتباط باشی.")}
-    </div>`;
   const help = `
     <p style="margin:18px 0 0;font-size:13px;color:#6b7280;line-height:1.9;">
-      سوالی داشتی یا لینک باز نشد؟ <strong>همین ایمیل رو جواب بده</strong> یا در <a href="${CHAT_URL}" style="color:#EA5B2B;font-weight:bold;">چت اپ ریلو</a> پیام بده 💬
+      سوالی داشتی یا لینک باز نشد؟ در <a href="${CHAT_URL}" style="color:#EA5B2B;font-weight:bold;">چت اپ ریلو</a> پیام بده 💬
       <br><br><strong>راضیه لیدی‌باس</strong><br><span dir="ltr">Rilo App - Ladybosslook llc</span>
     </p>`;
   const cal = `${p("جلسه رو همین حالا به تقویمت اضافه کن تا یادت نره 👇")}${btn(i.calendarUrl, "📅 افزودن به تقویم", "#111827")}`;
@@ -81,13 +76,12 @@ export function buildPowerFreeHtml(i: PowerFreeEmailInput): string {
       <h1 style="margin:0 0 12px;font-size:21px;line-height:1.6;">تبریک ${name} عزیز 🌷 صندلی‌ات رزرو شد</h1>
       ${p(`جایگاه ${RED("رایگان")} تو در <strong>وبینار ۹۰ دقیقه‌ای «قدرت دو زبانه»</strong> ثبت شد؛ جایی که نقشه راه رسیدن به ${RED("قدرت ۱۰ برابری")} رو بازگو می‌کنم.`)}
       ${p("مهم نیست چند ساله مهاجرت کردی. اگر می‌خوای قدرتت رو هم در زبان خودت و هم در زبان کشوری که بهش اومدی دوباره به دست بیاری، این وبینار برای توئه.")}
-      ${p("فقط دو قدم مونده تا حضورت کاملاً قطعی بشه:")}
+      ${p("برای اینکه جلسه رو از دست ندی، همین حالا به تقویمت اضافه‌ش کن:")}
       <div style="background:#fff;border:1px solid #fde68a;border-radius:14px;padding:12px 16px;margin:16px 0;">
         <p style="margin:0 0 8px;font-size:15px;font-weight:bold;">📅 قدم اول: وبینار رو به تقویم گوشیت اضافه کن</p>
         ${p("یک یادآوری از روز قبل بذار تا حتی ۵ دقیقه‌ش رو هم از دست ندی.")}
         ${btn(i.calendarUrl, "📅 افزودن به تقویم", "#111827")}
       </div>
-      ${waBox}
       ${p("اگر هنوز ویدیوی صفحه تشکر رو ندیدی، حتماً ببینش 👇")}
       ${btn(i.thankYouUrl, "🎬 دیدن ویدیوی راضیه", "#111827")}
       ${zoneTable}
@@ -101,9 +95,7 @@ export function buildPowerFreeHtml(i: PowerFreeEmailInput): string {
       ${p("مهاجرت فقط بحث پول نیست. یعنی همه چیز رو پشت سر گذاشتی — اعتبار، شغل، خانواده، دوست‌ها، خاطره‌ها — و فقط با یک چمدون اومدی تا زندگی بهتری بسازی. این یعنی <strong>جرأت خیلی زیاد.</strong>")}
       ${p("اما سال‌های اول مهاجرت خیلی‌ها رو خسته می‌کنه. اتفاق‌هایی که انرژی‌مون رو می‌گیره، اعتماد به نفس‌مون رو کم می‌کنه و توقع‌مون از خودمون رو میاره پایین. تا جایی که یک روز نگاه می‌کنی و می‌پرسی: «اون خانم قدرتمند گذشته کجا رفت؟»")}
       ${p(`${RED("اون خانم هنوز همون‌جاست.")} فقط لازمه یادش بیاد و نقشه راه رسیدن به قدرت ۱۰ برابری رو یاد بگیره. دقیقاً همین کاریه که در وبینار «قدرت دو زبانه» با هم انجام می‌دیم.`)}
-      ${p("<strong>دو قدمت رو برداشتی؟</strong>")}
       ${cal}
-      ${waBox}
       ${zoneTable}
       ${GIFT}
       ${noRec}
@@ -151,7 +143,6 @@ export function buildPowerFreeHtml(i: PowerFreeEmailInput): string {
       ${p(`اما دونستن نقشه راه کافی نیست. ${RED("قدم برداشتن")} روی اون نقشه‌ست که در کمتر از ۶ ماه تفاوت می‌سازه.`)}
       ${p("اگر آماده‌ای قدم بعدی رو با من برداری، جزئیاتش اینجاست 👇")}
       ${btn(PROGRAM_URL, "💫 دیدن قدم بعدی")}
-      ${p("سوالی داری یا نمی‌دونی از کجا شروع کنی؟ <strong>همین ایمیل رو جواب بده</strong> — خودم جواب میدم.")}
       ${help}`;
   } else if (i.kind === "after24h") {
     body = `
@@ -160,7 +151,6 @@ export function buildPowerFreeHtml(i: PowerFreeEmailInput): string {
       ${p("تو کار بزرگی کردی: همه چیز رو پشت سر گذاشتی تا زندگی بهتری بسازی. حیفه که یک سال دیگه هم با انرژی کم و اعتماد به نفس کم‌رنگ بگذره.")}
       ${p(`خانم‌هایی که با من مسیر رو شروع کردن، در کمتر از یک سال ارتباطات تازه ساختن، ارتقای شغلی گرفتن، مشتری‌های بیشتری پیدا کردن و به آرامش رسیدن. ${RED("تو هم می‌تونی تغییر کنی")} — قولش رو بهت میدم.`)}
       ${btn(PROGRAM_URL, "✨ شروع مسیر قدرت ۱۰ برابری")}
-      ${p("اگر مطمئن نیستی این مسیر برای تو هست یا نه، <strong>همین ایمیل رو جواب بده</strong> تا با هم صحبت کنیم.")}
       ${help}`;
   } else if (i.kind === "nurture1") {
     body = `
@@ -169,8 +159,8 @@ export function buildPowerFreeHtml(i: PowerFreeEmailInput): string {
       ${p("مهاجرت شجاعت خیلی بزرگی می‌خواد، اما سال‌های اولش می‌تونه فرساینده باشه. وقتی حس می‌کنی زبانت روان نیست یا ارتباطاتت محدوده، اعتماد به نفس خیلی زود افت می‌کنه. تا جایی که یک روز جلوی آینه می‌پرسی: «اون خانم قدرتمند و مستقلی که بودم کجاست؟»")}
       ${p(`می‌خوام صمیمانه بهت بگم: ${RED("اون خانم رئیس هنوز همون‌جاست.")} فقط زیر بار جابه‌جایی و زبان جدید پنهان شده. قدرت دو زبانه یعنی بتونی نفوذ کلام، اعتبار و جایگاهت رو در جامعه جدید دوباره پس بگیری.`)}
       <div style="background:#fff7ed;border:2px solid #fdba74;border-radius:14px;padding:14px 16px;margin:18px 0;">
-        <p style="margin:0 0 8px;font-size:15px;font-weight:bold;">✉️ یک سوال از ته دل</p>
-        ${p("وقتی به این روزهات نگاه می‌کنی، <strong>بزرگ‌ترین چالشت در ارتباطات یا اعتماد به نفس چیه؟</strong><br>کافیه <strong>همین ایمیل رو جواب بدی</strong> و چند خط برام بنویسی. ایمیل‌ها رو خودم می‌خونم.")}
+        <p style="margin:0 0 8px;font-size:15px;font-weight:bold;">📝 یک سوال برای خودت</p>
+        ${p("وقتی به این روزهات نگاه می‌کنی، <strong>بزرگ‌ترین چالشت در ارتباطات یا اعتماد به نفس چیه؟</strong><br>چند خط برای خودت بنویس و با خودت به وبینار بیار.")}
       </div>
       ${cal}
       ${zoneTable}
@@ -188,7 +178,7 @@ export function buildPowerFreeHtml(i: PowerFreeEmailInput): string {
       ${p("<strong>۳. تست زنده قدرت درونی:</strong> یک تست اختصاصی می‌گیریم و PDF تحلیلش رو هدیه می‌گیری 🎁")}
       <div style="background:#fff7ed;border:2px solid #fdba74;border-radius:14px;padding:14px 16px;margin:18px 0;">
         <p style="margin:0 0 8px;font-size:15px;font-weight:bold;">🎯 یک کار قبل از فردا</p>
-        ${p("اگر ۶ ماه دیگه به بالاترین سطح اعتماد به نفس و ارتباطاتت برسی، <strong>اولین چیزی که در زندگیت تغییر می‌کنه چیه؟</strong><br><strong>همین ایمیل رو جواب بده</strong> و هدفت رو بنویس تا فردا روش تمرکز کنیم.")}
+        ${p("اگر ۶ ماه دیگه به بالاترین سطح اعتماد به نفس و ارتباطاتت برسی، <strong>اولین چیزی که در زندگیت تغییر می‌کنه چیه؟</strong><br>هدفت رو برای خودت بنویس و فردا با خودت به وبینار بیار.")}
       </div>
       ${zoneTable}
       ${noRec}
