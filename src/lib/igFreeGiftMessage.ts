@@ -9,10 +9,11 @@ export const igFreeGiftSchema = z.object({
 export function buildIgFreeGiftWhatsAppUrl(input: z.input<typeof igFreeGiftSchema>): string {
   const { email } = igFreeGiftSchema.parse(input);
   const message = [
-    "سلام علی جان، برای دریافت هدیه وبینار افزایش مشتری ۲۰۲۷ پیام می‌دهم.",
+    "سلام استاد علی، برای دریافت هدیه وبینار افزایش مشتری ۲۰۲۷ پیام می‌دهم.",
     `📧 ایمیل: ${email.toLowerCase()}`,
     "🎁 چک لیست شکست تبلیغات اینستاگرامی (PDF):",
     `https://ladybosslook.com${IG_ADS_CHECKLIST_PATH}`,
+    "🌺✅",
   ].join("\n\n");
   return `https://wa.me/${IGFREE_WEBINAR.whatsappNumber}?text=${encodeURIComponent(message)}`;
 }
