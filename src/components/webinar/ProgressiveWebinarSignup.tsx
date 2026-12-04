@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { z } from "zod";
-import { ChevronLeft, Mail } from "lucide-react";
+import { Mail } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { trackWebinarLead } from "@/lib/metaCapi";
@@ -18,8 +18,11 @@ const faDigits = (s: string) => s.replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[N
 function laTime(d: Date) {
   return new Intl.DateTimeFormat("en-US", { timeZone: "America/Los_Angeles", hour: "numeric", minute: "2-digit" }).format(d);
 }
-function localTime(d: Date) {
-  return new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short" }).format(d);
+function dayTime(d: Date) {
+  return {
+    time: new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit" }).format(d),
+    day: new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric", timeZoneName: "short" }).format(d),
+  };
 }
 
 interface Props {
@@ -198,22 +201,34 @@ export default function ProgressiveWebinarSignup({ rounds, fallbackRoundId, regS
 
       {step === 2 && (
         <div className="space-y-3">
-          <p className="text-base font-bold text-neutral-900">✅ Email saved! Which session works best for you?</p>
+          <div className="rounded-xl bg-emerald-50 px-3 py-2 text-center">
+            <p className="text-sm font-bold text-emerald-700">✅ Email saved · ایمیل شما ثبت شد</p>
+          </div>
+          <div className="text-center">
+            <p className="text-lg font-extrabold text-neutral-900">Choose your session</p>
+            <p dir="rtl" className="text-base font-bold text-neutral-900">کدوم سانس براتون بهتره؟</p>
+            <p className="mt-1 text-xs text-neutral-500">Times are in your local time · ساعت‌ها به وقت محلی شما</p>
+          </div>
           {rounds.map((r, i) => {
             const d = r.first_session_date ? new Date(r.first_session_date) : null;
             return (
               <button key={r.id} type="button" disabled={busy} onClick={() => pickRound(r)}
-                className="w-full rounded-xl border-2 border-orange-300 bg-white p-4 text-left shadow-[0_4px_12px_rgba(0,0,0,0.10)] active:scale-[0.98] active:bg-orange-50 disabled:opacity-60">
-                <div className="flex items-center justify-between">
-                  <span className="text-base font-bold text-neutral-900">{i === 0 ? "☀️" : "🌤️"} Session {i + 1}</span>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-orange-500 px-3 py-1.5 text-xs font-bold text-white">Select <ChevronLeft className="h-3.5 w-3.5 rotate-180" /></span>
+                className="flex w-full items-center gap-3 rounded-2xl border-2 border-orange-300 bg-white p-4 text-left shadow-ios active:scale-[0.98] active:bg-orange-50 disabled:opacity-60">
+                <span className="text-3xl">{i === 0 ? "☀️" : "🌤️"}</span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-xs font-bold uppercase tracking-wide text-orange-600">
+                    Session {i + 1} · <span dir="rtl">سانس {faDigits(String(i + 1))}</span>
+                  </p>
+                  {d && (
+                    <>
+                      <p className="text-2xl font-extrabold leading-tight text-neutral-900">{dayTime(d).time}</p>
+                      <p className="text-xs text-neutral-600">{dayTime(d).day} · LA {laTime(d)}</p>
+                    </>
+                  )}
                 </div>
-                {d && (
-                  <div className="mt-2">
-                    <p className="text-sm font-bold text-emerald-700">🕒 {localTime(d)}</p>
-                    <p className="text-xs text-neutral-600">LA: {laTime(d)} PT</p>
-                  </div>
-                )}
+                <span className="inline-flex shrink-0 flex-col items-center rounded-xl bg-orange-500 px-3 py-2 text-xs font-bold leading-4 text-white">
+                  Select<span dir="rtl">انتخاب</span>
+                </span>
               </button>
             );
           })}
