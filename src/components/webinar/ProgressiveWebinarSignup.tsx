@@ -148,7 +148,7 @@ export default function ProgressiveWebinarSignup({ rounds, fallbackRoundId, regS
       remember({ name: parsed.data, business: business.trim() });
       const url = new URL(buildWebinarThankYouUrl(basePath, roundId ?? undefined, clean, token));
       navigate(`${url.pathname}${url.search}`, {
-        state: { igAdsRegistrationCompleted: true, email: clean, roundId, name: parsed.data, accessToken: token },
+        state: { igAdsRegistrationCompleted: true, email: clean, roundId, name: parsed.data, business: business.trim(), accessToken: token },
       });
     } catch (err) {
       console.error(err);

@@ -58,7 +58,7 @@ Deno.serve(async (req) => {
     const tokenHash = await hashToken(accessToken);
     let query = supabase
       .from("form_submissions")
-      .select("name")
+      .select("name, meta")
       .eq("email", email)
       .eq("source", source)
       .eq("meta->>registration_access_token_hash", tokenHash)
@@ -72,7 +72,7 @@ Deno.serve(async (req) => {
       return json({ found: false }, 500);
     }
 
-    return json(data ? { found: true, name: data.name } : { found: false });
+    return json(data ? { found: true, name: data.name, business: (data.meta as any)?.business ?? null } : { found: false });
   } catch (error) {
     console.error("Private webinar registration recovery failed", error);
     return json({ found: false }, 500);

@@ -95,7 +95,7 @@ export default function ThankYouIgAds({ campaign }: { campaign?: DedicatedWebina
   const stored = useMemo(() => {
     try {
       return JSON.parse(localStorage.getItem(regSourceKey) || "null") as
-        | { email?: string; roundId?: string; name?: string; city?: string; accessToken?: string }
+        | { email?: string; roundId?: string; name?: string; city?: string; business?: string; accessToken?: string }
         | null;
     } catch {
       return null;
@@ -110,8 +110,9 @@ export default function ThankYouIgAds({ campaign }: { campaign?: DedicatedWebina
       try { localStorage.setItem("lead_email", registeredEmail.trim().toLowerCase()); } catch { /* ignore */ }
     }
   }, [registeredEmail]);
-  const [fallbackDetails, setFallbackDetails] = useState<{ name?: string; city?: string }>({});
+  const [fallbackDetails, setFallbackDetails] = useState<{ name?: string; city?: string; business?: string }>({});
   const registeredName = (((location.state as any)?.name || stored?.name || fallbackDetails.name) as string | undefined);
+  const registeredBusiness = (((location.state as any)?.business || stored?.business || fallbackDetails.business) as string | undefined);
   const registeredCity = (((location.state as any)?.city || stored?.city || fallbackDetails.city) as string | undefined);
 
   // Recover the name only with the private capability link created at signup.
@@ -129,7 +130,7 @@ export default function ThankYouIgAds({ campaign }: { campaign?: DedicatedWebina
         },
       })
       .then(({ data }) => {
-        if (data?.found) setFallbackDetails({ name: data.name });
+        if (data?.found) setFallbackDetails({ name: data.name, business: data.business || undefined });
       })
       .catch((error) => console.error("Private registration recovery failed", error));
   }, [registeredEmail, registrationAccessToken, registeredRoundId, roundParam, location.state, stored, regSourceKey]);
@@ -225,6 +226,7 @@ export default function ThankYouIgAds({ campaign }: { campaign?: DedicatedWebina
   const whatsAppMessage = buildWebinarSupportMessage({
     title: defaultTitle,
     name: registeredName,
+    business: registeredBusiness,
     email: registeredEmail,
     roundNumber: webinar?.roundNumber,
     roundName: webinar?.roundName,

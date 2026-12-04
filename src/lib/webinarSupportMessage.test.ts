@@ -27,6 +27,7 @@ test("WhatsApp message includes identity, round, both session times, and thank-y
   const message = buildWebinarSupportMessage({
     title: "وبینار رایگان افزایش مشتری ۲۰۲۷",
     name: "Ali",
+    business: "Ali Bakery",
     email: "ali@example.com",
     roundNumber: 2,
     roundName: "Evening",
@@ -38,12 +39,13 @@ test("WhatsApp message includes identity, round, both session times, and thank-y
   });
 
   assert.match(message, /نام: Ali/);
+  assert.match(message, /بیزینس: Ali Bakery/);
   assert.match(message, /ایمیل: ali@example\.com/);
   assert.doesNotMatch(message, /شهر:/);
-  assert.match(message, /دور: 2 — Evening/);
-  assert.match(message, /زمان جلسه به وقت من: 4:00 PM, Wednesday — \(America\/Vancouver\), November 18, 2026/);
-  assert.match(message, /زمان جلسه به وقت لس‌آنجلس: Wed, Nov 18, 2026, 4:00 PM PT/);
-  assert.match(message, /لینک ورود به جلسه \(Google Meet\):\nhttps:\/\/meet\.google\.com\/nqc-gztw-imp/);
+  assert.match(message, /سانس: 2 — Evening/);
+  assert.match(message, /به وقت من: 4:00 PM, Wednesday — \(America\/Vancouver\), November 18, 2026/);
+  assert.match(message, /به وقت لس‌آنجلس: Wed, Nov 18, 2026, 4:00 PM PT/);
+  assert.match(message, /لینک ورود \(Google Meet\):\nhttps:\/\/meet\.google\.com\/nqc-gztw-imp/);
   assert.ok(message.includes("https://ladybosslook.com/l/igfreewebinar/thankyou?round=round-123&email=ali%40example.com"));
 });
 

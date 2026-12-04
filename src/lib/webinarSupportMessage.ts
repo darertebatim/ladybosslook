@@ -1,6 +1,7 @@
 export interface WebinarSupportMessageInput {
   title: string;
   name?: string;
+  business?: string;
   email?: string;
   roundNumber?: number | null;
   roundName?: string | null;
@@ -28,6 +29,7 @@ export function buildWebinarThankYouUrl(
 export function buildWebinarSupportMessage({
   title,
   name,
+  business,
   email,
   roundNumber,
   roundName,
@@ -40,19 +42,30 @@ export function buildWebinarSupportMessage({
   const round = roundNumber != null
     ? `${roundNumber}${roundName ? ` — ${roundName}` : ""}`
     : roundName;
-
-  return [
-    reserveLiveGifts
-      ? `سلام، در ${title} ثبت‌نام کرده‌ام. لطفاً جای من و هدایای مخصوص حاضرین لایو را رزرو کنید و لینک ورود را برایم بفرستید.`
-      : `سلام، در ${title} ثبت‌نام کرده‌ام. لطفاً لینک ورود و جزئیات جلسه‌ام را برایم بفرستید.`,
+  const divider = "──────────";
+  const identity = [
     name && `👤 نام: ${name}`,
+    business && `💼 بیزینس: ${business}`,
     email && `📧 ایمیل: ${email}`,
-    round && `🔢 دور: ${round}`,
-    localDateTime && `🕒 زمان جلسه به وقت من: ${localDateTime.replace(/\n/g, " — ")}`,
-    losAngelesDateTime && `🌎 زمان جلسه به وقت لس‌آنجلس: ${losAngelesDateTime}`,
-    meetUrl && `🎥 لینک ورود به جلسه (Google Meet):\n${meetUrl}`,
-    `🔗 صفحه تشکر و جزئیات ثبت‌نام من:\n${thankYouUrl}`,
-  ]
-    .filter(Boolean)
-    .join("\n");
+  ].filter(Boolean);
+  const session = [
+    round && `📅 سانس: ${round}`,
+    localDateTime && `🕒 به وقت من: ${localDateTime.replace(/\n/g, " — ")}`,
+    losAngelesDateTime && `🌎 به وقت لس‌آنجلس: ${losAngelesDateTime}`,
+  ].filter(Boolean);
+
+  const blocks: string[] = [
+    [
+      "سلام استاد علی 🌷",
+      reserveLiveGifts
+        ? `در «${title}» ثبت‌نام کردم. لطفاً جای من و هدایای حاضرین لایو رو رزرو کنید و لینک ورود رو برام بفرستید.`
+        : `در «${title}» ثبت‌نام کردم. لطفاً لینک ورود و جزئیات جلسه رو برام بفرستید.`,
+    ].join("\n"),
+  ];
+  if (identity.length) blocks.push([divider, ...identity].join("\n"));
+  if (session.length) blocks.push([divider, ...session].join("\n"));
+  if (meetUrl) blocks.push(`🎥 لینک ورود (Google Meet):\n${meetUrl}`);
+  blocks.push(`🔗 جزئیات ثبت‌نام من:\n${thankYouUrl}`);
+  blocks.push("ممنونم 🌺✅");
+  return blocks.join("\n\n");
 }

@@ -32,6 +32,7 @@ interface Row {
   source: string | null;
   submitted_at: string;
   round_id: string | null;
+  meta: { business?: string; signup_step?: string } | null;
 }
 
 interface RoundRow {
@@ -39,6 +40,13 @@ interface RoundRow {
   round_name: string | null;
   first_session_date: string | null;
 }
+
+const STEP_LABELS: Record<string, { label: string; cls: string }> = {
+  email: { label: 'Email only', cls: 'bg-amber-100 text-amber-800' },
+  round: { label: 'Session chosen', cls: 'bg-sky-100 text-sky-800' },
+  complete: { label: 'Completed', cls: 'bg-emerald-100 text-emerald-800' },
+};
+const stepLabel = (r: Row) => (r.meta?.signup_step ? STEP_LABELS[r.meta.signup_step]?.label ?? r.meta.signup_step : '');
 
 export function GenericWebinarSignups({ campaign }: { campaign: LeadCampaign }) {
   const [search, setSearch] = useState('');
@@ -54,7 +62,7 @@ export function GenericWebinarSignups({ campaign }: { campaign: LeadCampaign }) 
       while (true) {
         const { data, error } = await supabase
           .from('form_submissions')
-          .select('id, email, name, city, source, submitted_at, round_id')
+          .select('id, email, name, city, source, submitted_at, round_id, meta')
           .in('source', sources)
           .order('submitted_at', { ascending: false })
           .range(from, from + 999);
@@ -88,7 +96,8 @@ export function GenericWebinarSignups({ campaign }: { campaign: LeadCampaign }) 
       return (
         (r.email || '').toLowerCase().includes(q) ||
         (r.name || '').toLowerCase().includes(q) ||
-        (r.city || '').toLowerCase().includes(q)
+        (r.city || '').toLowerCase().includes(q) ||
+        (r.meta?.business || '').toLowerCase().includes(q)
       );
     });
   }, [rows, search, roundFilter]);
@@ -104,11 +113,11 @@ export function GenericWebinarSignups({ campaign }: { campaign: LeadCampaign }) 
   }, [rows]);
 
   const exportCsv = () => {
-    const header = 'email,name,city,source,round,submitted_at\n';
+    const header = 'email,name,business,progress,city,source,round,submitted_at\n';
     const body = filtered
       .map((r) => {
         const round = rounds?.find((x) => x.id === r.round_id)?.round_name || '';
-        return [r.email, r.name || '', r.city || '', r.source || '', round, r.submitted_at]
+        return [r.email, r.name || '', r.meta?.business || '', stepLabel(r), r.city || '', r.source || '', round, r.submitted_at]
           .map((v) => csvCell(v))
           .join(',');
       })
@@ -146,7 +155,7 @@ export function GenericWebinarSignups({ campaign }: { campaign: LeadCampaign }) 
       <CardContent className="space-y-4">
         <div className="flex flex-wrap gap-2">
           <Input
-            placeholder="Search email, name, city…"
+            placeholder="Search email, name, business, city…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="max-w-xs"
@@ -175,6 +184,8 @@ export function GenericWebinarSignups({ campaign }: { campaign: LeadCampaign }) 
               <TableRow>
                 <TableHead>Email</TableHead>
                 <TableHead>Name</TableHead>
+                <TableHead>Business</TableHead>
+                <TableHead>Progress</TableHead>
                 <TableHead>City</TableHead>
                 <TableHead>Source</TableHead>
                 <TableHead>Round</TableHead>
@@ -186,6 +197,14 @@ export function GenericWebinarSignups({ campaign }: { campaign: LeadCampaign }) 
                 <TableRow key={r.id}>
                   <TableCell className="font-medium">{r.email}</TableCell>
                   <TableCell>{r.name || '—'}</TableCell>
+                  <TableCell>{r.meta?.business || '—'}</TableCell>
+                  <TableCell>
+                    {r.meta?.signup_step ? (
+                      <span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold ${STEP_LABELS[r.meta.signup_step]?.cls ?? 'bg-muted'}`}>
+                        {stepLabel(r)}
+                      </span>
+                    ) : '—'}
+                  </TableCell>
                   <TableCell>{r.city || '—'}</TableCell>
                   <TableCell className="text-xs text-muted-foreground">{r.source}</TableCell>
                   <TableCell className="text-xs">
