@@ -614,25 +614,32 @@ export default function IgAdsLanding({ basePath = "/l/igadsfree", campaign }: { 
               </div>
             ) : waitlistMode ? null : progressive ? (
               <div className="mx-auto flex flex-col items-center gap-3">
-                <span className="text-xs font-bold text-neutral-700">🇺🇸 ویژه بیزینس‌های آمریکا و کانادا 🇨🇦</span>
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-white px-4 py-1.5 text-xs font-bold text-neutral-800 shadow-ios">🇺🇸 ویژه بیزینس‌های آمریکا و کانادا 🇨🇦</span>
                 <p className="text-sm font-semibold leading-7 text-neutral-800">
                   فقط توی ۳ ماه گذشته بیشتر از <span className="font-extrabold text-rose-600">۲۰۰ تا بیزینس ایرانی</span> رو کمک کردم، از تبلیغات اینستاگرام مشتری جدید بسازن
                 </p>
-                {roundOptions[0]?.first_session_date && (
-                  <p className="text-sm font-bold text-neutral-900">
-                    📅 {new Intl.DateTimeFormat("fa-IR-u-ca-gregory", { weekday: "long", day: "numeric", month: "long" }).format(new Date(roundOptions[0].first_session_date))}
-                    {" — "}
-                    <span className="text-rose-600">{faNum(roundOptions.length)} سانس زنده در دسترس</span>
-                  </p>
-                )}
                 {roundOptions.length > 0 && (
-                  <div dir="ltr" className="flex flex-wrap justify-center gap-2">
-                    {roundOptions.map((r, i) => (
-                      <span key={r.id} className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-neutral-800 shadow-ios">
-                        <span className="h-2 w-2 rounded-full bg-emerald-500" />
-                        {i === 0 ? "☀️" : "🌤️"} Session {i + 1}: {r.first_session_date ? new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit" }).format(new Date(r.first_session_date)) : ""}
-                      </span>
-                    ))}
+                  <div className="w-full rounded-2xl border border-orange-200 bg-gradient-to-b from-orange-50 to-white p-3 shadow-sm">
+                    {roundOptions[0]?.first_session_date && (
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-sm font-bold text-neutral-900">
+                          📅 {new Intl.DateTimeFormat("fa-IR-u-ca-gregory", { weekday: "long", day: "numeric", month: "long" }).format(new Date(roundOptions[0].first_session_date))}
+                        </span>
+                        <span className="inline-flex items-center gap-1 rounded-full bg-rose-500 px-2.5 py-1 text-[11px] font-bold text-white">
+                          <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-white" />
+                          {faNum(roundOptions.length)} سانس زنده
+                        </span>
+                      </div>
+                    )}
+                    <div dir="ltr" className="mt-3 grid grid-cols-2 gap-2">
+                      {roundOptions.map((r, i) => (
+                        <div key={r.id} className="rounded-xl bg-white px-2 py-2 text-center shadow-ios">
+                          <p className="text-[11px] font-semibold text-neutral-500">{i === 0 ? "☀️" : "🌤️"} Session {i + 1}</p>
+                          <p className="text-base font-extrabold text-neutral-900">{r.first_session_date ? new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit" }).format(new Date(r.first_session_date)) : ""}</p>
+                        </div>
+                      ))}
+                    </div>
+                    <p className="mt-2 text-center text-[11px] font-medium text-neutral-500">ساعت‌ها به وقت محلی شما · Your local time</p>
                   </div>
                 )}
                 <div className="flex flex-col items-center gap-1 text-sm font-semibold text-emerald-700">
