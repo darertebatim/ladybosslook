@@ -14,6 +14,7 @@ import { trackWebinarLead } from "@/lib/metaCapi";
 import { isIranTimezone, getDeviceTimezone } from "@/lib/regionRestrictions";
 import { useWaitlistLeadCampaigns, useSlotChoiceLeadCampaigns, usePickRoundsLeadCampaigns } from "@/hooks/useLeadCampaignStatus";
 import WebinarWaitlistBox from "@/components/WebinarWaitlistBox";
+import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
 import ProgressiveWebinarSignup from "@/components/webinar/ProgressiveWebinarSignup";
 import type { DedicatedWebinar } from "@/lib/dedicatedWebinars";
 import { buildWebinarThankYouUrl } from "@/lib/webinarSupportMessage";
@@ -219,6 +220,7 @@ export default function IgAdsLanding({ basePath = "/l/igadsfree", campaign }: { 
   const dc = campaign?.igadsClone ? undefined : campaign;
   /** Test page: email → session → name & business, each step saved right away. */
   const progressive = campaignKey === "igfreewebinarali";
+  const [signupOpen, setSignupOpen] = useState(false);
   /** Every dedicated campaign (including the /l/igfreewebinar clone) shows its own webinar name. */
   const ownTitle = campaign ? defaultTitle : "";
   const navigate = useNavigate();
@@ -630,11 +632,6 @@ export default function IgAdsLanding({ basePath = "/l/igadsfree", campaign }: { 
                     </span>
                   </div>
                 )}
-                <div className="flex flex-col items-center gap-1 text-sm font-semibold text-emerald-700">
-                  <span>برای دریافت لینک وبینار، فرم زیر را پر کنید</span>
-                  <span dir="ltr" className="text-xs font-medium text-emerald-600">Fill out the form below to receive the webinar link</span>
-                  <ArrowDown className="h-5 w-5 animate-bounce" />
-                </div>
               </div>
             ) : needsRoundChoice ? (
               <div className="mx-auto rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm">
@@ -755,15 +752,35 @@ export default function IgAdsLanding({ basePath = "/l/igadsfree", campaign }: { 
           )}
 
           {progressive && !blockedRegion && !waitlistMode && (roundOptions.length > 0 || roundId) && (
-            <ProgressiveWebinarSignup
-              rounds={roundOptions}
-              fallbackRoundId={roundId}
-              regSource={regSource}
-              slug={slug}
-              basePath={basePath}
-              metaEvent={metaEvent}
-              metaContentName={metaContentName}
-            />
+            <>
+              <div className="mt-2 flex flex-col items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setSignupOpen(true)}
+                  className="min-h-[60px] w-full rounded-2xl bg-gradient-to-l from-rose-500 to-amber-500 px-5 text-lg font-extrabold text-white shadow-ios active:scale-[0.98]"
+                >
+                  🎟️ رزرو رایگان صندلی
+                  <span dir="ltr" className="block text-xs font-semibold text-white/90">Reserve my free seat</span>
+                </button>
+                <p className="text-xs font-bold text-rose-600">🔥 رایگان · ظرفیت محدود · بدون بازپخش</p>
+              </div>
+              <Drawer open={signupOpen} onOpenChange={setSignupOpen}>
+                <DrawerContent className="max-h-[92vh]">
+                  <DrawerTitle className="sr-only">Free webinar registration</DrawerTitle>
+                  <div className="overflow-y-auto px-4 pb-6">
+                    <ProgressiveWebinarSignup
+                      rounds={roundOptions}
+                      fallbackRoundId={roundId}
+                      regSource={regSource}
+                      slug={slug}
+                      basePath={basePath}
+                      metaEvent={metaEvent}
+                      metaContentName={metaContentName}
+                    />
+                  </div>
+                </DrawerContent>
+              </Drawer>
+            </>
           )}
 
           {progressive && !blockedRegion && !waitlistMode && (
@@ -808,10 +825,10 @@ export default function IgAdsLanding({ basePath = "/l/igadsfree", campaign }: { 
               </div>
               <button
                 type="button"
-                onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+                onClick={() => setSignupOpen(true)}
                 className="min-h-[52px] w-full rounded-xl bg-gradient-to-l from-rose-500 to-amber-500 text-base font-bold text-white shadow-md active:scale-[0.98]"
               >
-                همین الان ثبت‌نام رایگان کن ↑
+                🎟️ همین الان صندلی رایگانت رو رزرو کن
               </button>
             </div>
           )}
