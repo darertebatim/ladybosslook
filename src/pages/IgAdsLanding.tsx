@@ -12,7 +12,7 @@ import { youtubeId } from "@/pages/StartAdsLanding";
 import { formatLocalDateTime } from "@/lib/sixtrapsCalendar";
 import { trackWebinarLead } from "@/lib/metaCapi";
 import { isIranTimezone, getDeviceTimezone } from "@/lib/regionRestrictions";
-import { useWaitlistLeadCampaigns, useSlotChoiceLeadCampaigns } from "@/hooks/useLeadCampaignStatus";
+import { useWaitlistLeadCampaigns, useSlotChoiceLeadCampaigns, usePickRoundsLeadCampaigns } from "@/hooks/useLeadCampaignStatus";
 import WebinarWaitlistBox from "@/components/WebinarWaitlistBox";
 import type { DedicatedWebinar } from "@/lib/dedicatedWebinars";
 import { buildWebinarThankYouUrl } from "@/lib/webinarSupportMessage";
@@ -247,6 +247,8 @@ export default function IgAdsLanding({ basePath = "/l/igadsfree", campaign }: { 
   const waitlistMode = waitlist.includes(campaignKey) || noUpcomingWebinar;
   const { slotChoice, isLoading: slotLoading } = useSlotChoiceLeadCampaigns();
   const letUserPick = slotChoice.includes(campaignKey);
+  const { pickRounds, isLoading: pickLoading } = usePickRoundsLeadCampaigns();
+  const chosenPickRounds = pickRounds[campaignKey] ?? [];
 
   // Recommend the session that fits the visitor's timezone side
   // (East = earlier UTC start, West = later UTC start).
@@ -274,7 +276,7 @@ export default function IgAdsLanding({ basePath = "/l/igadsfree", campaign }: { 
 
 
   useEffect(() => {
-    if (slotLoading) return;
+    if (slotLoading || pickLoading) return;
     (async () => {
       // Single-round mode: every visitor is locked into one round (a ?round= link still wins).
       const lockRouting = await getWebinarRoundRouting(routingKey);
@@ -293,9 +295,13 @@ export default function IgAdsLanding({ basePath = "/l/igadsfree", campaign }: { 
         if (progA?.cover_image_url) setCover(progA.cover_image_url);
         if (progA?.video_url) setVideoUrl(progA.video_url);
 
+        // Only the rounds the admin chose for this page (none chosen = all active rounds).
         const upcoming = (await listActiveWebinarRounds(slug)).filter(
-          (r) => r.first_session_date && new Date(r.first_session_date).getTime() > Date.now(),
-        );
+          (r) =>
+            r.first_session_date &&
+            new Date(r.first_session_date).getTime() > Date.now() &&
+            (!chosenPickRounds.length || chosenPickRounds.includes(Number(r.round_number))),
+        ).sort((a, b) => new Date(a.first_session_date!).getTime() - new Date(b.first_session_date!).getTime());
         if (upcoming.length) {
           setRoundOptions(upcoming);
           setNeedsRoundChoice(true);
@@ -379,7 +385,7 @@ export default function IgAdsLanding({ basePath = "/l/igadsfree", campaign }: { 
         }
       }
     })();
-  }, [roundParam, letUserPick, slotLoading]);
+  }, [roundParam, letUserPick, slotLoading, pickLoading, chosenPickRounds.join(",")]);
 
 
   const localLabel = useMemo(

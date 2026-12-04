@@ -129,3 +129,44 @@ export function useSetLeadCampaignActive() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: QK }),
   });
 }
+
+const PICK_ROUNDS_KEY = 'lead_campaigns_pick_rounds';
+const PICK_ROUNDS_QK = ['app-setting', PICK_ROUNDS_KEY];
+
+/** Round numbers offered in "Visitor picks" mode, per lead campaign key. Empty/missing = all active rounds. */
+export function usePickRoundsLeadCampaigns() {
+  const { data = {} as Record<string, number[]>, isLoading } = useQuery({
+    queryKey: PICK_ROUNDS_QK,
+    staleTime: 60_000,
+    queryFn: async () => {
+      const { data } = await (supabase
+        .from('app_settings')
+        .select('value')
+        .eq('key', PICK_ROUNDS_KEY)
+        .maybeSingle() as any);
+      try {
+        const parsed = JSON.parse((data?.value as string) || '{}');
+        return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? (parsed as Record<string, number[]>) : {};
+      } catch {
+        return {};
+      }
+    },
+  });
+  return { pickRounds: data, isLoading };
+}
+
+export function useSetPickRounds() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ value }: { value: Record<string, number[]> }) => {
+      const { error } = await (supabase
+        .from('app_settings')
+        .upsert(
+          { key: PICK_ROUNDS_KEY, value: JSON.stringify(value), updated_at: new Date().toISOString() },
+          { onConflict: 'key' }
+        ) as any);
+      if (error) throw error;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: PICK_ROUNDS_QK }),
+  });
+}

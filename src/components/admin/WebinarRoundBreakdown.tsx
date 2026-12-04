@@ -6,7 +6,8 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { RefreshCw, Users, Clock, Globe, Save } from 'lucide-react';
-import { useSlotChoiceLeadCampaigns, useSetLeadCampaignSlotChoice } from '@/hooks/useLeadCampaignStatus';
+import { useSlotChoiceLeadCampaigns, useSetLeadCampaignSlotChoice, usePickRoundsLeadCampaigns, useSetPickRounds } from '@/hooks/useLeadCampaignStatus';
+import { Checkbox } from '@/components/ui/checkbox';
 import { toast } from 'sonner';
 import { timezonesForRoundNumber, getWebinarRoundRouting, WebinarRoundRouting } from '@/lib/webinarRounds';
 
@@ -89,6 +90,24 @@ export function WebinarRoundBreakdown({ programSlug, sources, routingKey, campai
 
   const { slotChoice } = useSlotChoiceLeadCampaigns();
   const setSlotChoice = useSetLeadCampaignSlotChoice();
+  const { pickRounds } = usePickRoundsLeadCampaigns();
+  const setPickRounds = useSetPickRounds();
+  const savedPick = (campaignKey && pickRounds[campaignKey]) || [];
+  const [draftPick, setDraftPick] = useState<number[] | null>(null);
+  const pickValue = draftPick ?? savedPick;
+  const pickChanged = draftPick !== null && [...draftPick].sort().join(',') !== [...savedPick].sort().join(',');
+  const togglePick = (n: number) =>
+    setDraftPick(pickValue.includes(n) ? pickValue.filter((x) => x !== n) : [...pickValue, n]);
+  const savePick = async () => {
+    if (!campaignKey) return;
+    try {
+      await setPickRounds.mutateAsync({ value: { ...pickRounds, [campaignKey]: pickValue } });
+      setDraftPick(null);
+      toast.success('Visitor-pick rounds saved');
+    } catch {
+      toast.error('Failed to save rounds');
+    }
+  };
   const currentLocked = routing?.locked_round_number ?? null;
   const savedMode: Mode =
     currentLocked !== null ? 'single' : campaignKey && slotChoice.includes(campaignKey) ? 'pick' : 'timezone';
@@ -246,6 +265,35 @@ export function WebinarRoundBreakdown({ programSlug, sources, routingKey, campai
                   ))}
                 </SelectContent>
               </Select>
+            </div>
+          )}
+          {mode === 'pick' && campaignKey && (
+            <div className="space-y-2">
+              <label className="text-xs text-muted-foreground">
+                Rounds visitors can choose from (none ticked = all active rounds)
+              </label>
+              <div className="space-y-2">
+                {activeRounds.map((r) => {
+                  const n = Number(r.round_number);
+                  return (
+                    <label key={`pick-${r.id}`} className="flex min-h-[40px] items-center gap-3 rounded-lg border px-3 py-2 text-sm">
+                      <Checkbox checked={pickValue.includes(n)} onCheckedChange={() => togglePick(n)} />
+                      <span>
+                        Round {r.round_number ?? '?'} — {r.round_name || 'Untitled'}
+                        {r.first_session_date && (
+                          <span className="ml-2 text-xs text-muted-foreground">
+                            {new Date(r.first_session_date).toLocaleString('en-US', { timeZone: 'America/Los_Angeles', weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })} PT
+                          </span>
+                        )}
+                      </span>
+                    </label>
+                  );
+                })}
+              </div>
+              <Button size="sm" variant="outline" disabled={!pickChanged || setPickRounds.isPending} onClick={savePick}>
+                <Save className="mr-1.5 h-4 w-4" />
+                {setPickRounds.isPending ? 'Saving…' : 'Save rounds'}
+              </Button>
             </div>
           )}
           <Button
