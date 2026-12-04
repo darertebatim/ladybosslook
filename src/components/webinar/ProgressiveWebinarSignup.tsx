@@ -222,7 +222,8 @@ export default function ProgressiveWebinarSignup({ rounds, fallbackRoundId, regS
                   {d && (
                     <>
                       <p className="text-2xl font-extrabold leading-tight text-neutral-900">{dayTime(d).time}</p>
-                      <p className="text-xs text-neutral-600">{dayTime(d).day} · LA {laTime(d)}</p>
+                      <p className="text-sm font-bold text-neutral-900">{new Intl.DateTimeFormat("en-US", { weekday: "long", month: "long", day: "numeric" }).format(d)}</p>
+                      <p className="text-xs text-neutral-600">PST · LA {laTime(d)}</p>
                     </>
                   )}
                 </div>

@@ -14,7 +14,7 @@ import { trackWebinarLead } from "@/lib/metaCapi";
 import { isIranTimezone, getDeviceTimezone } from "@/lib/regionRestrictions";
 import { useWaitlistLeadCampaigns, useSlotChoiceLeadCampaigns, usePickRoundsLeadCampaigns } from "@/hooks/useLeadCampaignStatus";
 import WebinarWaitlistBox from "@/components/WebinarWaitlistBox";
-import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import ProgressiveWebinarSignup from "@/components/webinar/ProgressiveWebinarSignup";
 import type { DedicatedWebinar } from "@/lib/dedicatedWebinars";
 import { buildWebinarThankYouUrl } from "@/lib/webinarSupportMessage";
@@ -764,10 +764,10 @@ export default function IgAdsLanding({ basePath = "/l/igadsfree", campaign }: { 
                 </button>
                 <p className="text-xs font-bold text-rose-600">🔥 رایگان · ظرفیت محدود · بدون بازپخش</p>
               </div>
-              <Drawer open={signupOpen} onOpenChange={setSignupOpen}>
-                <DrawerContent className="max-h-[92vh]">
-                  <DrawerTitle className="sr-only">Free webinar registration</DrawerTitle>
-                  <div className="overflow-y-auto px-4 pb-6">
+              <Dialog open={signupOpen} onOpenChange={setSignupOpen}>
+                <DialogContent className="max-h-[90vh] w-[calc(100%-1.5rem)] max-w-md overflow-y-auto overflow-x-hidden rounded-2xl p-3 grid-cols-1 pt-10">
+                  <DialogTitle className="sr-only">Free webinar registration</DialogTitle>
+                  <div className="min-w-0 w-full">
                     <ProgressiveWebinarSignup
                       rounds={roundOptions}
                       fallbackRoundId={roundId}
@@ -778,8 +778,8 @@ export default function IgAdsLanding({ basePath = "/l/igadsfree", campaign }: { 
                       metaContentName={metaContentName}
                     />
                   </div>
-                </DrawerContent>
-              </Drawer>
+                </DialogContent>
+              </Dialog>
             </>
           )}
 
