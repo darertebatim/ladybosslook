@@ -45,3 +45,4 @@
 - [x] Remove all email-reply invitations from PowerFree confirmation, reminders, nurture, follow-ups, gifts and recovery emails; nine templates rendered cleanly, five delivery tests passed, and four senders deployed without sending emails.
 - [x] Add IG Free gift form with email/business, WhatsApp message and checklist short link; desktop/mobile submission and PDF verified, follow-up emails unchanged.
 - [x] Add VSL pricing sub-links using existing program offer prices and labels; verified actual $297 Webinar special offer and tier in mobile/desktop guest cart, unknown offers rejected.
+- [x] Enable revised IG Free attendee-only follow-ups at 2h and 24h after start with the special offer; 15 tests and authenticated no-send checks pass, deployment and exact jobs verified.
