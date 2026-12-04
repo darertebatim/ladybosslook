@@ -623,6 +623,13 @@ export default function IgAdsLanding({ basePath = "/l/igadsfree", campaign }: { 
                 <p className="text-sm font-semibold leading-7 text-neutral-800">
                   فقط توی ۳ ماه گذشته بیشتر از <span className="font-extrabold text-rose-600">۲۰۰ تا بیزینس ایرانی</span> رو کمک کردم، از تبلیغات اینستاگرام مشتری جدید بسازن
                 </p>
+                {roundOptions[0]?.first_session_date && (
+                  <p className="text-sm font-bold text-neutral-900">
+                    📅 {new Intl.DateTimeFormat("fa-IR", { weekday: "long", day: "numeric", month: "long" }).format(new Date(roundOptions[0].first_session_date))}
+                    {" — "}
+                    <span className="text-rose-600">{faNum(roundOptions.length)} سانس زنده در دسترس</span>
+                  </p>
+                )}
                 {roundOptions.length > 0 && (
                   <div dir="ltr" className="flex flex-wrap justify-center gap-2">
                     {roundOptions.map((r, i) => (
