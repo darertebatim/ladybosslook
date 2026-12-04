@@ -14,6 +14,7 @@ import { trackWebinarLead } from "@/lib/metaCapi";
 import { isIranTimezone, getDeviceTimezone } from "@/lib/regionRestrictions";
 import { useWaitlistLeadCampaigns, useSlotChoiceLeadCampaigns, usePickRoundsLeadCampaigns } from "@/hooks/useLeadCampaignStatus";
 import WebinarWaitlistBox from "@/components/WebinarWaitlistBox";
+import ProgressiveWebinarSignup from "@/components/webinar/ProgressiveWebinarSignup";
 import type { DedicatedWebinar } from "@/lib/dedicatedWebinars";
 import { buildWebinarThankYouUrl } from "@/lib/webinarSupportMessage";
 import {
@@ -216,6 +217,8 @@ export default function IgAdsLanding({ basePath = "/l/igadsfree", campaign }: { 
   const metaContentName = campaign?.metaContentName ?? "Instagram Ads Webinar Registration";
   const defaultTitle = campaign?.defaultTitle ?? "وبینار جذب مشتری با اینستاگرام ادز";
   const dc = campaign?.igadsClone ? undefined : campaign;
+  /** Test page: email → session → name & business, each step saved right away. */
+  const progressive = campaignKey === "igfreewebinarali";
   /** Every dedicated campaign (including the /l/igfreewebinar clone) shows its own webinar name. */
   const ownTitle = campaign ? defaultTitle : "";
   const navigate = useNavigate();
@@ -609,7 +612,7 @@ export default function IgAdsLanding({ basePath = "/l/igadsfree", campaign }: { 
                   We're sorry, this webinar is not available for your region (the live class would be at 3 AM in your area).
                 </p>
               </div>
-            ) : waitlistMode ? null : needsRoundChoice ? (
+            ) : waitlistMode || progressive ? null : needsRoundChoice ? (
               <div className="mx-auto rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm">
                 <div className="mb-3 flex items-center justify-center gap-2">
                   <p className="text-sm font-bold text-neutral-900">زمان وبینار را انتخاب کنید</p>
@@ -727,7 +730,19 @@ export default function IgAdsLanding({ basePath = "/l/igadsfree", campaign }: { 
             <WebinarWaitlistBox source={waitlistSource} />
           )}
 
-          {!blockedRegion && !waitlistMode && !needsRoundChoice && (
+          {progressive && !blockedRegion && !waitlistMode && (roundOptions.length > 0 || roundId) && (
+            <ProgressiveWebinarSignup
+              rounds={roundOptions}
+              fallbackRoundId={roundId}
+              regSource={regSource}
+              slug={slug}
+              basePath={basePath}
+              metaEvent={metaEvent}
+              metaContentName={metaContentName}
+            />
+          )}
+
+          {!progressive && !blockedRegion && !waitlistMode && !needsRoundChoice && (
           <form
             ref={formRef}
             onSubmit={handleSubmit}

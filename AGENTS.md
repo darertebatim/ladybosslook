@@ -27,3 +27,4 @@
 - IG Free's WhatsApp gift form is separate from the shared email-delivery gift page; validate and encode its message in igFreeGiftMessage and resolve the checklist short link from the asset pointer so other campaigns and gift-email automations remain unchanged.
 - VSL offer sub-links resolve existing program price_presets and pass tier IDs through useCart, so display and server-validated checkout use the same saved offer; unknown offers must not fall back to the default price.
 - Post-live campaign exclusions are enforced before recipient lookup in the shared sender, including manual/test calls, so scheduling changes cannot bypass disabled delivery.
+- /l/igfreewebinarali uses ProgressiveWebinarSignup (email → session → name/business); later steps update the row only via the update-webinar-registration function with the signup's private token, because anon users can insert but never update form_submissions.
