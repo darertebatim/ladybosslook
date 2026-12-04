@@ -97,6 +97,8 @@ serve(async (req) => {
       : null;
     const isPower = campaign === "powerfree";
     const isIgFree = campaign === "igfreewebinar";
+    // WhatsApp-delivered gift pages only record the attendee; no email is sent.
+    const saveOnly = body?.deliver === "whatsapp";
     const clean = typeof email === "string" ? email.trim().toLowerCase() : "";
     if (!clean || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean) || clean.length > 255) {
       return new Response(JSON.stringify({ error: "Invalid email" }), {
@@ -156,6 +158,13 @@ serve(async (req) => {
     });
     if (dbError) {
       console.warn("igads gifts insert error", dbError);
+    }
+
+    if (saveOnly) {
+      return new Response(JSON.stringify({ ok: !dbError, emailSent: false }), {
+        status: 200,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
     }
 
     // Skip email if unsubscribed.

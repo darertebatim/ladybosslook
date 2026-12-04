@@ -2,14 +2,16 @@ import { useState } from "react";
 import { Gift, Mail, MessageCircle, FileCheck2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { supabase } from "@/integrations/supabase/client";
 import { SEOHead } from "@/components/SEOHead";
 import { buildIgFreeGiftWhatsAppUrl, igFreeGiftSchema } from "@/lib/igFreeGiftMessage";
 
 export default function IgFreeWebinarGifts() {
   const [email, setEmail] = useState("");
   const [errors, setErrors] = useState<{ email?: string }>({});
+  const [submitting, setSubmitting] = useState(false);
 
-  function submit(event: React.FormEvent) {
+  async function submit(event: React.FormEvent) {
     event.preventDefault();
     const result = igFreeGiftSchema.safeParse({ email });
     if (!result.success) {
@@ -17,7 +19,20 @@ export default function IgFreeWebinarGifts() {
       setErrors({ email: fields.email?.[0] });
       return;
     }
+    if (submitting) return;
     setErrors({});
+    setSubmitting(true);
+    // Save the attendee before opening WhatsApp; never block the gift if saving fails.
+    try {
+      await Promise.race([
+        supabase.functions.invoke("send-igads-gifts", {
+          body: { email: result.data.email.toLowerCase(), campaign: "igfreewebinar", deliver: "whatsapp" },
+        }),
+        new Promise(resolve => setTimeout(resolve, 4000)),
+      ]);
+    } catch (err) {
+      console.warn("gift save error", err);
+    }
     window.location.assign(buildIgFreeGiftWhatsAppUrl(result.data));
   }
 
@@ -41,7 +56,7 @@ export default function IgFreeWebinarGifts() {
               <Input id="gift-email" type="email" autoComplete="email" dir="ltr" value={email} onChange={e => { setEmail(e.target.value); setErrors(previous => ({ ...previous, email: undefined })); }} maxLength={255} placeholder="you@example.com" required aria-invalid={Boolean(errors.email)} aria-describedby={errors.email ? "gift-email-error" : undefined} className="h-12 text-base" />
               {errors.email && <p id="gift-email-error" role="alert" className="mt-2 text-sm text-destructive">{errors.email}</p>}
             </div>
-            <Button type="submit" className="h-14 w-full gap-2 bg-success text-success-foreground active:bg-success/90 text-base font-bold"><MessageCircle className="h-5 w-5" /> دریافت هدیه در واتساپ</Button>
+            <Button type="submit" disabled={submitting} className="h-14 w-full gap-2 bg-success text-success-foreground active:bg-success/90 text-base font-bold"><MessageCircle className="h-5 w-5" /> دریافت هدیه در واتساپ</Button>
           </form>
           <p className="mt-5 text-center text-sm leading-7">با علی لطفی · Rilo</p>
         </div>
