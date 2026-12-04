@@ -614,6 +614,12 @@ export default function IgAdsLanding({ basePath = "/l/igadsfree", campaign }: { 
               </div>
             ) : waitlistMode ? null : progressive ? (
               <div className="mx-auto flex flex-col items-center gap-3">
+                <div className="flex flex-col items-center gap-1.5">
+                  <span className="rounded-full bg-gradient-to-l from-rose-500 to-amber-500 px-4 py-1.5 text-sm font-bold text-white shadow-ios">
+                    مخصوص قوی‌ترین تکنیک‌های افزایش مشتری تو سال ۲۰۲۷
+                  </span>
+                  <span className="text-xs font-bold text-neutral-700">🇺🇸 ویژه بیزینس‌های آمریکا و کانادا 🇨🇦</span>
+                </div>
                 <p className="text-sm font-semibold leading-7 text-neutral-800">
                   فقط توی ۳ ماه گذشته بیشتر از <span className="font-extrabold text-rose-600">۲۰۰ تا بیزینس ایرانی</span> رو کمک کردم، از تبلیغات اینستاگرام مشتری جدید بسازن
                 </p>
@@ -764,6 +770,30 @@ export default function IgAdsLanding({ basePath = "/l/igadsfree", campaign }: { 
               metaEvent={metaEvent}
               metaContentName={metaContentName}
             />
+          )}
+
+          {progressive && !blockedRegion && !waitlistMode && (
+            <div className="mt-6 space-y-4 text-right">
+              <div className="rounded-2xl bg-white p-4 shadow-sm">
+                <p className="mb-2 text-sm font-bold text-rose-600">⏱️ توی ۹۰ دقیقه</p>
+                <p className="text-base font-bold leading-8 text-neutral-900">
+                  یک راهنمای کامل می‌گیری برای بیزینس خودت، که چطور با تبلیغات تو اینستاگرام مشتری‌های جدید بسازی
+                </p>
+              </div>
+              <div className="rounded-2xl border-2 border-dashed border-amber-300 bg-amber-50 p-4">
+                <p className="text-sm font-bold leading-7 text-neutral-900">
+                  🎁 اتفاقاً برای اونایی که لایو رو حاضر می‌شن، یک هدیه فوق‌العاده داریم برای بیزینس‌تون
+                </p>
+                <p className="mt-1 text-xs font-semibold text-rose-600">🔒 این جلسه بازپخش ندارد — فقط حاضرین لایو هدیه می‌گیرند.</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+                className="min-h-[52px] w-full rounded-xl bg-gradient-to-l from-rose-500 to-amber-500 text-base font-bold text-white shadow-md active:scale-[0.98]"
+              >
+                همین الان ثبت‌نام رایگان کن ↑
+              </button>
+            </div>
           )}
 
           {!progressive && !blockedRegion && !waitlistMode && !needsRoundChoice && (
