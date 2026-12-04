@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 import { resolveWebinarRound, listActiveWebinarRounds, getWebinarRoundRouting, inferWebinarSideFromTimezone, type WebinarRoundRow } from "@/lib/webinarRounds";
 
 import { z } from "zod";
-import { ArrowDown, ChevronLeft, Play } from "lucide-react";
+import { ArrowDown, ArrowUp, ChevronLeft, Play } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { useToast } from "@/hooks/use-toast";
 import { SEOHead } from "@/components/SEOHead";
@@ -754,6 +754,7 @@ export default function IgAdsLanding({ basePath = "/l/igadsfree", campaign }: { 
           {progressive && !blockedRegion && !waitlistMode && (roundOptions.length > 0 || roundId) && (
             <>
               <div className="mt-2 flex flex-col items-center gap-2">
+                <ArrowDown className="h-6 w-6 animate-bounce text-rose-500" />
                 <button
                   type="button"
                   onClick={() => setSignupOpen(true)}
@@ -762,6 +763,7 @@ export default function IgAdsLanding({ basePath = "/l/igadsfree", campaign }: { 
                   🎟️ رزرو رایگان صندلی
                   <span dir="ltr" className="block text-xs font-semibold text-white/90">Reserve my free seat</span>
                 </button>
+                <ArrowUp className="h-6 w-6 animate-bounce text-rose-500" />
                 <p className="text-xs font-bold text-rose-600">🔥 رایگان · ظرفیت محدود · بدون بازپخش</p>
               </div>
               <Dialog open={signupOpen} onOpenChange={setSignupOpen}>
@@ -786,10 +788,7 @@ export default function IgAdsLanding({ basePath = "/l/igadsfree", campaign }: { 
           {progressive && !blockedRegion && !waitlistMode && (
             <div className="mt-8 space-y-4 text-right">
               <div className="text-center">
-                <span className="inline-block border-b-2 border-orange-300 pb-1 text-base font-extrabold leading-7 text-neutral-900">✨ 
-                  مخصوص قوی‌ترین تکنیک‌های افزایش مشتری تو سال ۲۰۲۷
-                </span>
-                <p className="mt-3 text-base font-bold leading-8 text-neutral-900">
+                <p className="text-base font-bold leading-8 text-neutral-900">
                   ⏱️ توی ۹۰ دقیقه یک راهنمای کامل می‌گیری برای بیزینس خودت، که چطور با تبلیغات تو اینستاگرام مشتری‌های جدید بسازی
                 </p>
               </div>
