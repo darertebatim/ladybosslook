@@ -123,6 +123,18 @@ export const LEAD_CAMPAIGNS: LeadCampaign[] = [
     confirmationFunction: 'send-sixtraps-confirmation',
   },
   {
+    key: 'igfreewebinarali',
+    label: 'IG Free Webinar Ali',
+    labelFa: 'وبینار رایگان افزایش مشتری ۲۰۲۷ (علی)',
+    programSlug: 'igfreewebinar',
+    landingPath: '/l/igfreewebinarali',
+    thankYouPath: '/l/igfreewebinarali/thankyou',
+    regSource: 'igfreewebinarali_registration',
+    extraSources: ['igfreewebinarali_waitlist'],
+    metaEvent: 'IGAdsFreeLead',
+    confirmationFunction: 'send-sixtraps-confirmation',
+  },
+  {
     key: 'aliagads',
     label: 'Instagram Ads (Ali)',
     labelFa: 'وبینار اینستاگرام ادز (علی)',

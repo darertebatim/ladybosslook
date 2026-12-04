@@ -1,6 +1,8 @@
 /** Dedicated-round webinar campaigns sharing the Start Ads landing / thank-you / gift pages. */
 export interface DedicatedWebinar {
   slug: string;
+  /** Lead Center / round-routing key when a page reuses another program (defaults to slug). */
+  campaignKey?: string;
   basePath: string;
   regSource: string;
   waitlistSource: string;
@@ -67,4 +69,13 @@ export const IGFREE_WEBINAR: DedicatedWebinar = {
   whatsappNumber: "16265028538",
   igadsClone: true,
   thankYouVideoId: "GFinP-x2KXw",
+};
+
+/** /l/igfreewebinarali — test copy of IG Free Webinar on the same program and emails, with its own address, signups and round mode. */
+export const IGFREE_ALI_WEBINAR: DedicatedWebinar = {
+  ...IGFREE_WEBINAR,
+  campaignKey: "igfreewebinarali",
+  basePath: "/l/igfreewebinarali",
+  regSource: "igfreewebinarali_registration",
+  waitlistSource: "igfreewebinarali_waitlist",
 };

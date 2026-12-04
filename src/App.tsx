@@ -248,7 +248,7 @@ const IgFreeWebinarGifts = lazy(() => import("@/pages/IgFreeWebinarGifts"));
 const StartAdsLanding = lazy(() => import("@/pages/StartAdsLanding"));
 const IgAdsProgramLanding = lazy(() => import("@/pages/IgAdsProgramLanding"));
 const StartAdsThankYou = lazy(() => import("@/pages/StartAdsThankYou"));
-import { POWERFREE_WEBINAR, IGFREE_WEBINAR } from "@/lib/dedicatedWebinars";
+import { POWERFREE_WEBINAR, IGFREE_WEBINAR, IGFREE_ALI_WEBINAR } from "@/lib/dedicatedWebinars";
 const IgThreeGate = lazy(() => import("@/pages/IgThreeGate"));
 const IgThreeWatch = lazy(() => import("@/pages/IgThreeWatch"));
 const IgAdsInGate = lazy(() => import("@/pages/IgAdsInGate"));
@@ -618,6 +618,8 @@ const App = () => (
                   <Route path="/l/startads/thankyou" element={<StartAdsThankYou />} />
                   {!isNativeApp() && <Route path="/l/igfreewebinar" element={<IgAdsLanding basePath="/l/igfreewebinar" campaign={IGFREE_WEBINAR} />} />}
                   {!isNativeApp() && <Route path="/l/igfreewebinar/thankyou" element={<ThankYouIgAds campaign={IGFREE_WEBINAR} />} />}
+                  {!isNativeApp() && <Route path="/l/igfreewebinarali" element={<IgAdsLanding basePath="/l/igfreewebinarali" campaign={IGFREE_ALI_WEBINAR} />} />}
+                  {!isNativeApp() && <Route path="/l/igfreewebinarali/thankyou" element={<ThankYouIgAds campaign={IGFREE_ALI_WEBINAR} />} />}
                   <Route path="/l/igfreewebinar/gifts" element={<IgFreeWebinarGifts />} />
                   <Route path={IG_ADS_CHECKLIST_PATH} element={<Redirect to={adsLostChecklist.url} />} />
                   <Route path="/r/powerfree" element={<IgAdsLanding basePath="/r/powerfree" campaign={POWERFREE_WEBINAR} />} />

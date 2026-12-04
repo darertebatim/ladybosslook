@@ -19,6 +19,7 @@ import { LEAD_CAMPAIGNS } from '@/lib/leadCampaigns';
 
 const igads = LEAD_CAMPAIGNS.find((c) => c.key === 'igads');
 const igfree = LEAD_CAMPAIGNS.find((c) => c.key === 'igfreewebinar');
+const igfreeAli = LEAD_CAMPAIGNS.find((c) => c.key === 'igfreewebinarali');
 const aliagads = LEAD_CAMPAIGNS.find((c) => c.key === 'aliagads');
 const customerVideo = LEAD_CAMPAIGNS.find((c) => c.key === 'customerwithigads');
 const igthree = LEAD_CAMPAIGNS.find((c) => c.key === 'igthree');
@@ -34,7 +35,7 @@ export default function LeadCenter() {
   const [tab, setTab] = useState('campaigns');
   const { inactive } = useInactiveLeadCampaigns();
   const show = (key: string) => !inactive.includes(key);
-  const campaignTabKeys = ['sixtraps', 'smartinsta', 'igads', 'igfreewebinar', 'aliagads', 'customerwithigads', 'igthree', 'igadsin', 'assertive', 'startads', 'powerfree'];
+  const campaignTabKeys = ['sixtraps', 'smartinsta', 'igads', 'igfreewebinar', 'igfreewebinarali', 'aliagads', 'customerwithigads', 'igthree', 'igadsin', 'assertive', 'startads', 'powerfree'];
   const visibleCampaignTabs = campaignTabKeys.filter(show).length;
   const colCount = 2 + visibleCampaignTabs;
 
@@ -69,6 +70,7 @@ export default function LeadCenter() {
           {show('smartinsta') && <TabsTrigger value="smartinsta">Smart IG</TabsTrigger>}
           {show('igads') && <TabsTrigger value="igads">IG Ads</TabsTrigger>}
           {show('igfreewebinar') && <TabsTrigger value="igfreewebinar">IG Free Webinar</TabsTrigger>}
+          {show('igfreewebinarali') && <TabsTrigger value="igfreewebinarali">IG Free Webinar Ali</TabsTrigger>}
           {show('aliagads') && <TabsTrigger value="aliagads">IG Ads (Ali)</TabsTrigger>}
           {show('customerwithigads') && (
             <TabsTrigger value="customerwithigads">IG Video</TabsTrigger>
@@ -140,6 +142,20 @@ export default function LeadCenter() {
             sources={[igfree.regSource, ...igfree.extraSources]}
           />
           <GenericWebinarSignups campaign={igfree} />
+        </TabsContent>
+
+        <TabsContent value="igfreewebinarali" className="space-y-6">
+          <WebinarRoundBreakdown
+            programSlug={igfreeAli.programSlug}
+            routingKey="igfreewebinarali"
+            campaignKey="igfreewebinarali"
+            sources={[igfreeAli.regSource, ...igfreeAli.extraSources]}
+          />
+          <WebinarEmailEngagement
+            campaignKey="igfreewebinarali"
+            sources={[igfreeAli.regSource, ...igfreeAli.extraSources]}
+          />
+          <GenericWebinarSignups campaign={igfreeAli} />
         </TabsContent>
 
         <TabsContent value="aliagads" className="space-y-6">

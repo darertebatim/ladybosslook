@@ -109,7 +109,7 @@ serve(async (req) => {
     const registrationSources = isPower
       ? ["powerfree_registration"]
       : isIgFree
-        ? ["igfreewebinar_registration"]
+        ? ["igfreewebinar_registration", "igfreewebinarali_registration"]
         : campaign === "startads"
           ? ["startads_registration"]
           : ["igads_registration", "aliagads_registration", "igadsfree_registration"];

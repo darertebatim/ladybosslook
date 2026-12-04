@@ -11,6 +11,7 @@ const ALLOWED_SOURCES = new Set([
   "aliagads_registration",
   "igadsfree_registration",
   "igfreewebinar_registration",
+  "igfreewebinarali_registration",
   "startads_registration",
   "powerfree_registration",
 ]);

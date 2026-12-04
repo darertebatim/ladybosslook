@@ -391,7 +391,9 @@ interface Registrant { email: string; name: string; timezone: string | null; cre
 function thankYouUrl(round: any, email: string, source?: string | null): string {
   if (isStartAds(round)) return dedicatedOf(round).tyUrl(round.round_number, email);
   const base = round?.program_slug === "igfreewebinar"
-    ? "https://ladybosslook.com/l/igfreewebinar/thankyou"
+    ? String(source || "").startsWith("igfreewebinarali")
+      ? "https://ladybosslook.com/l/igfreewebinarali/thankyou"
+      : "https://ladybosslook.com/l/igfreewebinar/thankyou"
     : String(source || "").startsWith("aliagads")
     ? "https://ladybosslook.com/l/aliagads/thankyou"
     : "https://ladybosslook.com/l/igadsfree/thankyou";

@@ -276,7 +276,7 @@ const igAdsEmailBase = CAMPAIGNS.igads;
 CAMPAIGNS.igfreewebinar = {
   ...igAdsEmailBase,
   programSlug: "igfreewebinar",
-  sources: ["igfreewebinar_registration", "igfreewebinar_waitlist"],
+  sources: ["igfreewebinar_registration", "igfreewebinar_waitlist", "igfreewebinarali_registration", "igfreewebinarali_waitlist"],
   prereqUrl: "https://ladybosslook.com/l/igfreewebinar/thankyou",
   signupUrl: "https://ladybosslook.com/l/igfreewebinar",
   fallbackTitle: "وبینار رایگان افزایش مشتری ۲۰۲۷",
