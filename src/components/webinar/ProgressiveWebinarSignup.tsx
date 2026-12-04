@@ -10,8 +10,8 @@ import { buildWebinarThankYouUrl } from "@/lib/webinarSupportMessage";
 import { createWebinarRegistrationAccessToken, hashWebinarRegistrationAccessToken } from "@/lib/webinarRegistrationAccess";
 import type { WebinarRoundRow } from "@/lib/webinarRounds";
 
-const emailSchema = z.string().trim().email("ایمیل معتبر نیست").max(254);
-const nameSchema = z.string().trim().min(2, "نام را کامل وارد کنید").max(100);
+const emailSchema = z.string().trim().email("Please enter a valid email").max(254);
+const nameSchema = z.string().trim().min(2, "Please enter your full name").max(100);
 
 const faDigits = (s: string) => s.replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]);
 
@@ -158,56 +158,58 @@ export default function ProgressiveWebinarSignup({ rounds, fallbackRoundId, regS
   const total = needsChoice ? 3 : 2;
   const current = step === 3 && !needsChoice ? 2 : step;
 
+  const input = "min-h-[48px] w-full rounded-xl border border-neutral-300 bg-white px-4 text-base text-neutral-900 outline-none focus:border-rose-500";
+  const cta = "min-h-[52px] w-full rounded-xl bg-gradient-to-l from-rose-500 to-amber-500 text-base font-bold text-white shadow-md transition active:scale-[0.98] disabled:opacity-60";
+
   return (
-    <div dir="rtl" className="mt-2 rounded-2xl border-2 border-rose-200 bg-white p-5 text-right shadow-sm">
-      <div className="mb-4">
-        <div className="mb-1.5 flex items-center justify-between text-[11px] font-bold text-neutral-600">
-          <span>مرحله {faDigits(String(current))} از {faDigits(String(total))}</span>
-          <span dir="ltr">Step {current} of {total}</span>
-        </div>
+    <div dir="ltr" className="mt-2 space-y-4 rounded-2xl border-2 border-rose-200 bg-white p-5 text-left shadow-sm">
+      <div className="flex items-center justify-center gap-2 whitespace-nowrap">
+        <h2 className="text-base font-semibold text-neutral-900">🎁 Free Registration 🎁</h2>
+        <span className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2.5 py-1 text-[10px] font-bold text-rose-600">
+          <span className="relative flex h-2 w-2">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-rose-400 opacity-75" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-rose-500" />
+          </span>
+          🔥 Free seats are limited
+        </span>
+      </div>
+      <div>
+        <p className="mb-1.5 text-[11px] font-bold text-neutral-600">Step {current} of {total}</p>
         <div className="h-2 overflow-hidden rounded-full bg-rose-100">
-          <div className="h-full rounded-full bg-rose-500 transition-all duration-500" style={{ width: `${(current / total) * 100}%` }} />
+          <div className="h-full rounded-full bg-gradient-to-r from-rose-500 to-amber-500 transition-all duration-500" style={{ width: `${(current / total) * 100}%` }} />
         </div>
       </div>
 
       {step === 1 && (
-        <form onSubmit={submitEmail} className="space-y-3">
-          <p className="text-base font-bold text-neutral-900">ایمیل‌تان را وارد کنید تا لینک وبینار را بگیرید</p>
-          <label className="flex items-center gap-2 rounded-xl border-2 border-neutral-200 bg-white px-3 focus-within:border-rose-400">
-            <Mail className="h-5 w-5 shrink-0 text-rose-500" />
-            <input
-              type="email" inputMode="email" autoComplete="email" dir="ltr"
-              aria-label="Email" placeholder="you@email.com"
-              value={email} onChange={(e) => setEmail(e.target.value)}
-              className="h-12 w-full bg-transparent text-left text-base outline-none"
-            />
-          </label>
-          {error && <p className="text-xs font-semibold text-rose-600">{error}</p>}
-          <button type="submit" disabled={busy} className="h-12 w-full rounded-xl bg-rose-500 text-base font-bold text-white shadow-ios active:scale-[0.98] disabled:opacity-60">
-            {busy ? "..." : "ادامه ←"}
-          </button>
-          <p className="text-center text-[11px] text-neutral-500">🔒 این جلسه بازپخش ندارد و ظرفیت لایو محدود است.</p>
+        <form onSubmit={submitEmail} className="space-y-4">
+          <div>
+            <label htmlFor="pw-email" className="mb-1 block text-sm font-medium text-neutral-800">Email</label>
+            <div className="relative">
+              <Mail className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-rose-500" />
+              <input id="pw-email" type="email" inputMode="email" autoComplete="email" placeholder="you@example.com"
+                value={email} onChange={(e) => setEmail(e.target.value)} maxLength={254} className={`${input} pl-11`} />
+            </div>
+            {error && <p className="mt-1 text-xs text-rose-600">{error}</p>}
+          </div>
+          <button type="submit" disabled={busy} className={cta}>{busy ? "Saving..." : "Continue →"}</button>
+          <p className="text-center text-[11px] font-semibold leading-5 text-rose-600">🔒 Seats are limited. No recording will be shared.</p>
         </form>
       )}
 
       {step === 2 && (
         <div className="space-y-3">
-          <p className="text-base font-bold text-neutral-900">✅ ایمیل ثبت شد! کدام سانس برایتان بهتر است؟</p>
+          <p className="text-base font-bold text-neutral-900">✅ Email saved! Which session works best for you?</p>
           {rounds.map((r, i) => {
             const d = r.first_session_date ? new Date(r.first_session_date) : null;
             return (
-              <button
-                key={r.id} type="button" disabled={busy} onClick={() => pickRound(r)}
-                className="w-full rounded-xl border-2 border-orange-300 bg-white p-4 text-right shadow-[0_4px_12px_rgba(0,0,0,0.10)] active:scale-[0.98] active:bg-orange-50 disabled:opacity-60"
-              >
+              <button key={r.id} type="button" disabled={busy} onClick={() => pickRound(r)}
+                className="w-full rounded-xl border-2 border-orange-300 bg-white p-4 text-left shadow-[0_4px_12px_rgba(0,0,0,0.10)] active:scale-[0.98] active:bg-orange-50 disabled:opacity-60">
                 <div className="flex items-center justify-between">
-                  <span className="text-base font-bold text-neutral-900">{i === 0 ? "☀️ سانس اول" : i === 1 ? "🌤️ سانس دوم" : `سانس ${faDigits(String(i + 1))}`}</span>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-orange-500 px-3 py-1.5 text-xs font-bold text-white">
-                    انتخاب <ChevronLeft className="h-3.5 w-3.5" />
-                  </span>
+                  <span className="text-base font-bold text-neutral-900">{i === 0 ? "☀️" : "🌤️"} Session {i + 1}</span>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-orange-500 px-3 py-1.5 text-xs font-bold text-white">Select <ChevronLeft className="h-3.5 w-3.5 rotate-180" /></span>
                 </div>
                 {d && (
-                  <div dir="ltr" className="mt-2 text-left">
+                  <div className="mt-2">
                     <p className="text-sm font-bold text-emerald-700">🕒 {localTime(d)}</p>
                     <p className="text-xs text-neutral-600">LA: {laTime(d)} PT</p>
                   </div>
@@ -219,23 +221,22 @@ export default function ProgressiveWebinarSignup({ rounds, fallbackRoundId, regS
       )}
 
       {step === 3 && (
-        <form onSubmit={submitDetails} className="space-y-3">
-          <p className="text-base font-bold text-neutral-900">آخرین قدم! 🎯</p>
-          <p className="text-sm leading-6 text-neutral-700">برای اینکه استاد علی در وبینار مثال‌های واقعی از بیزینس شما بزند، نام و نوع بیزینس‌تان را بنویسید:</p>
-          <input
-            aria-label="نام" placeholder="نام شما" autoComplete="name"
-            value={name} onChange={(e) => setName(e.target.value)}
-            className="h-12 w-full rounded-xl border-2 border-neutral-200 px-3 text-base outline-none focus:border-rose-400"
-          />
-          <input
-            aria-label="بیزینس" placeholder="نوع بیزینس (مثلاً سالن زیبایی، رستوران...)"
-            value={business} onChange={(e) => setBusiness(e.target.value)} maxLength={120}
-            className="h-12 w-full rounded-xl border-2 border-neutral-200 px-3 text-base outline-none focus:border-rose-400"
-          />
-          {error && <p className="text-xs font-semibold text-rose-600">{error}</p>}
-          <button type="submit" disabled={busy} className="h-12 w-full rounded-xl bg-rose-500 text-base font-bold text-white shadow-ios active:scale-[0.98] disabled:opacity-60">
-            {busy ? "..." : "تکمیل ثبت‌نام ✅"}
-          </button>
+        <form onSubmit={submitDetails} className="space-y-4">
+          <div>
+            <p className="text-base font-bold text-neutral-900">Last step! 🎯</p>
+            <p className="text-sm leading-6 text-neutral-600">Tell us about your business so Ali can use real examples in the live webinar.</p>
+          </div>
+          <div>
+            <label htmlFor="pw-name" className="mb-1 block text-sm font-medium text-neutral-800">Full Name</label>
+            <input id="pw-name" autoComplete="name" placeholder="e.g. Sara Ahmadi" dir="auto" value={name} onChange={(e) => setName(e.target.value)} maxLength={100} className={input} />
+            {error && <p className="mt-1 text-xs text-rose-600">{error}</p>}
+          </div>
+          <div>
+            <label htmlFor="pw-biz" className="mb-1 block text-sm font-medium text-neutral-800">Your Business</label>
+            <input id="pw-biz" placeholder="e.g. Beauty salon, restaurant..." dir="auto" value={business} onChange={(e) => setBusiness(e.target.value)} maxLength={120} className={input} />
+          </div>
+          <button type="submit" disabled={busy} className={cta}>{busy ? "Registering..." : "Complete Registration ✅"}</button>
+          <p className="text-center text-[11px] leading-5 text-neutral-500">The webinar link and reminders will be sent to your email.</p>
         </form>
       )}
     </div>

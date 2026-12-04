@@ -612,7 +612,31 @@ export default function IgAdsLanding({ basePath = "/l/igadsfree", campaign }: { 
                   We're sorry, this webinar is not available for your region (the live class would be at 3 AM in your area).
                 </p>
               </div>
-            ) : waitlistMode || progressive ? null : needsRoundChoice ? (
+            ) : waitlistMode ? null : progressive ? (
+              <div className="mx-auto flex flex-col items-center gap-3">
+                <p className="text-sm font-semibold leading-7 text-neutral-800">
+                  فقط توی ۳ ماه گذشته بیشتر از <span className="font-extrabold text-rose-600">۲۰۰ تا بیزینس ایرانی</span> رو کمک کردم، از تبلیغات اینستاگرام مشتری جدید بسازن
+                </p>
+                {roundOptions.length > 0 && (
+                  <div dir="ltr" className="flex flex-wrap justify-center gap-2">
+                    {roundOptions.map((r, i) => (
+                      <span key={r.id} className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-neutral-800 shadow-ios">
+                        <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                        {i === 0 ? "☀️" : "🌤️"} Session {i + 1}: {r.first_session_date ? new Intl.DateTimeFormat("en-US", { hour: "numeric", minute: "2-digit" }).format(new Date(r.first_session_date)) : ""}
+                      </span>
+                    ))}
+                  </div>
+                )}
+                {roundOptions[0]?.first_session_date ? (
+                  <WebinarCountdown startUtc={new Date(roundOptions[0].first_session_date)} />
+                ) : webinar ? <WebinarCountdown startUtc={webinar.startUtc} /> : null}
+                <div className="flex flex-col items-center gap-1 text-sm font-semibold text-emerald-700">
+                  <span>برای دریافت لینک وبینار، فرم زیر را پر کنید</span>
+                  <span dir="ltr" className="text-xs font-medium text-emerald-600">Fill out the form below to receive the webinar link</span>
+                  <ArrowDown className="h-5 w-5 animate-bounce" />
+                </div>
+              </div>
+            ) : needsRoundChoice ? (
               <div className="mx-auto rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm">
                 <div className="mb-3 flex items-center justify-center gap-2">
                   <p className="text-sm font-bold text-neutral-900">زمان وبینار را انتخاب کنید</p>
