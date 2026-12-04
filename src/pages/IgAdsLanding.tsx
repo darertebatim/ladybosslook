@@ -614,18 +614,13 @@ export default function IgAdsLanding({ basePath = "/l/igadsfree", campaign }: { 
               </div>
             ) : waitlistMode ? null : progressive ? (
               <div className="mx-auto flex flex-col items-center gap-3">
-                <div className="flex flex-col items-center gap-1.5">
-                  <span className="rounded-full bg-gradient-to-l from-rose-500 to-amber-500 px-4 py-1.5 text-sm font-bold text-white shadow-ios">
-                    مخصوص قوی‌ترین تکنیک‌های افزایش مشتری تو سال ۲۰۲۷
-                  </span>
-                  <span className="text-xs font-bold text-neutral-700">🇺🇸 ویژه بیزینس‌های آمریکا و کانادا 🇨🇦</span>
-                </div>
+                <span className="text-xs font-bold text-neutral-700">🇺🇸 ویژه بیزینس‌های آمریکا و کانادا 🇨🇦</span>
                 <p className="text-sm font-semibold leading-7 text-neutral-800">
                   فقط توی ۳ ماه گذشته بیشتر از <span className="font-extrabold text-rose-600">۲۰۰ تا بیزینس ایرانی</span> رو کمک کردم، از تبلیغات اینستاگرام مشتری جدید بسازن
                 </p>
                 {roundOptions[0]?.first_session_date && (
                   <p className="text-sm font-bold text-neutral-900">
-                    📅 {new Intl.DateTimeFormat("fa-IR", { weekday: "long", day: "numeric", month: "long" }).format(new Date(roundOptions[0].first_session_date))}
+                    📅 {new Intl.DateTimeFormat("fa-IR-u-ca-gregory", { weekday: "long", day: "numeric", month: "long" }).format(new Date(roundOptions[0].first_session_date))}
                     {" — "}
                     <span className="text-rose-600">{faNum(roundOptions.length)} سانس زنده در دسترس</span>
                   </p>
@@ -640,9 +635,6 @@ export default function IgAdsLanding({ basePath = "/l/igadsfree", campaign }: { 
                     ))}
                   </div>
                 )}
-                {roundOptions[0]?.first_session_date ? (
-                  <WebinarCountdown startUtc={new Date(roundOptions[0].first_session_date)} />
-                ) : webinar ? <WebinarCountdown startUtc={webinar.startUtc} /> : null}
                 <div className="flex flex-col items-center gap-1 text-sm font-semibold text-emerald-700">
                   <span>برای دریافت لینک وبینار، فرم زیر را پر کنید</span>
                   <span dir="ltr" className="text-xs font-medium text-emerald-600">Fill out the form below to receive the webinar link</span>
@@ -780,11 +772,37 @@ export default function IgAdsLanding({ basePath = "/l/igadsfree", campaign }: { 
           )}
 
           {progressive && !blockedRegion && !waitlistMode && (
-            <div className="mt-6 space-y-4 text-right">
+            <div className="mt-8 space-y-4 text-right">
+              <div className="text-center">
+                <span className="inline-block rounded-full bg-gradient-to-l from-rose-500 to-amber-500 px-4 py-1.5 text-sm font-bold text-white shadow-ios">
+                  مخصوص قوی‌ترین تکنیک‌های افزایش مشتری تو سال ۲۰۲۷
+                </span>
+                <p className="mt-3 text-base font-bold leading-8 text-neutral-900">
+                  ⏱️ توی ۹۰ دقیقه یک راهنمای کامل می‌گیری برای بیزینس خودت، که چطور با تبلیغات تو اینستاگرام مشتری‌های جدید بسازی
+                </p>
+              </div>
               <div className="rounded-2xl bg-white p-4 shadow-sm">
-                <p className="mb-2 text-sm font-bold text-rose-600">⏱️ توی ۹۰ دقیقه</p>
-                <p className="text-base font-bold leading-8 text-neutral-900">
-                  یک راهنمای کامل می‌گیری برای بیزینس خودت، که چطور با تبلیغات تو اینستاگرام مشتری‌های جدید بسازی
+                <p className="mb-2 text-sm font-bold text-rose-600">توی این وبینار زنده یاد می‌گیری:</p>
+                <ul className="space-y-2 text-sm font-semibold leading-6 text-neutral-900">
+                  <li>✅ چرا تبلیغات متا (اینستاگرام) قوی‌ترین روش جذب مشتری در ۲۰۲۷ است</li>
+                  <li>✅ تله‌هایی که باعث می‌شود پول تبلیغ هدر برود و مشتری نیاید</li>
+                  <li>✅ چرا دکمه Boost کافی نیست و یک تبلیغ برنده چطور ساخته می‌شود</li>
+                  <li>✅ چطور پیشنهاد و پیامی بسازی که مشتری محلی واقعاً بخرد</li>
+                  <li>✅ مثال‌های واقعی از بیزینس‌های ایرانی در آمریکا و کانادا</li>
+                </ul>
+              </div>
+              <div className="rounded-2xl bg-white p-4 shadow-sm">
+                <p className="mb-2 text-sm font-bold text-rose-600">این وبینار مخصوص توست اگر:</p>
+                <ul className="space-y-2 text-sm leading-6 text-neutral-800">
+                  <li>👈 بیزینس داری (خدمات، فروشگاه، رستوران، سالن، مشاوره…)</li>
+                  <li>👈 پیج داری ولی پست و ریلز برات مشتری نمی‌آره</li>
+                  <li>👈 می‌خوای سال ۲۰۲۷ رو با مشتری‌های بیشتر شروع کنی</li>
+                </ul>
+              </div>
+              <div className="rounded-2xl bg-white p-4 shadow-sm">
+                <p className="text-sm font-bold text-neutral-900">👋 علی لطفی</p>
+                <p className="mt-1 text-sm leading-7 text-neutral-700">
+                  فقط توی ۳ ماه گذشته به بیشتر از ۲۰۰ بیزینس ایرانی در آمریکا و کانادا کمک کردم با تبلیغات اینستاگرام مشتری جدید بسازن.
                 </p>
               </div>
               <div className="rounded-2xl border-2 border-dashed border-amber-300 bg-amber-50 p-4">
