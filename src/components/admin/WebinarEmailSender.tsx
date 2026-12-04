@@ -89,7 +89,7 @@ export function WebinarEmailSender({ campaignKey, programSlug, sources, signupPa
   });
 
   const { data, refetch } = useQuery({
-    queryKey: ['webinar-email-signups', campaignKey],
+    queryKey: ['webinar-email-signups', campaignKey, sources.join(',')],
     staleTime: 0,
     refetchOnMount: 'always',
     queryFn: async () => {

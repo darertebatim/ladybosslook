@@ -151,6 +151,12 @@ export default function LeadCenter() {
             campaignKey="igfreewebinarali"
             sources={[igfreeAli.regSource, ...igfreeAli.extraSources]}
           />
+          <WebinarEmailSender
+            campaignKey="igfreewebinar"
+            programSlug={igfreeAli.programSlug}
+            sources={[igfreeAli.regSource, ...igfreeAli.extraSources]}
+            signupPath={igfreeAli.landingPath}
+          />
           <WebinarEmailEngagement
             campaignKey="igfreewebinarali"
             sources={[igfreeAli.regSource, ...igfreeAli.extraSources]}
