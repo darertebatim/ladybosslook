@@ -769,7 +769,7 @@ export default function IgAdsLanding({ basePath = "/l/igadsfree", campaign }: { 
           {progressive && !blockedRegion && !waitlistMode && (
             <div className="mt-8 space-y-4 text-right">
               <div className="text-center">
-                <span className="inline-block rounded-full bg-gradient-to-l from-rose-500 to-amber-500 px-4 py-1.5 text-sm font-bold text-white shadow-ios">
+                <span className="inline-block border-b-2 border-orange-300 pb-1 text-base font-extrabold leading-7 text-neutral-900">✨ 
                   مخصوص قوی‌ترین تکنیک‌های افزایش مشتری تو سال ۲۰۲۷
                 </span>
                 <p className="mt-3 text-base font-bold leading-8 text-neutral-900">
