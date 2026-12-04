@@ -39,7 +39,7 @@ function origin() {
   return 'https://ladybosslook.com';
 }
 
-export function LeadCampaignDirectory() {
+export function LeadCampaignDirectory({ onlyKey }: { onlyKey?: string } = {}) {
   const { data: submissions, isLoading, isError: submissionsError } = useQuery({
     queryKey: ['lead-center-submissions'],
     staleTime: 60_000,
@@ -205,6 +205,7 @@ export function LeadCampaignDirectory() {
       {isLoading && <p className="text-sm text-muted-foreground">Loading campaigns…</p>}
       {metricsError && <p role="alert" className="text-sm text-destructive">Round counts could not be loaded. Please try again.</p>}
       {[...cards]
+        .filter((card) => !onlyKey || card.c.key === onlyKey)
         .sort((a, b) => Number(inactive.includes(a.c.key)) - Number(inactive.includes(b.c.key)))
         .map(({ c, total, last7, extras, programRounds, nextRound }) => {
         const landing = `${origin()}${c.landingPath}`;
