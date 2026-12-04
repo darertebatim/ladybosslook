@@ -1,11 +1,18 @@
-import { useState } from "react";
-import { Gift, Mail, MessageCircle, FileCheck2 } from "lucide-react";
+import { useEffect, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { Gift, Users, Mail, MessageCircle, FileCheck2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { SEOHead } from "@/components/SEOHead";
 import { buildIgFreeGiftWhatsAppUrl, igFreeGiftSchema } from "@/lib/igFreeGiftMessage";
 
-export default function IgFreeWebinarGifts() {
+export default function IgFreeWebinarGifts({ showHeadcount = false }: { showHeadcount?: boolean }) {
+  const [headcount, setHeadcount] = useState<{ count: number; live: boolean } | null>(null);
+  useEffect(() => {
+    if (!showHeadcount) return;
+    supabase.functions.invoke("webinar-round-headcount", { body: { program: "igfreewebinar" } })
+      .then(({ data }) => { if (data && typeof data.count === "number" && data.count > 0) setHeadcount({ count: data.count, live: !!data.live }); });
+  }, [showHeadcount]);
   const [email, setEmail] = useState("");
   const [errors, setErrors] = useState<{ email?: string }>({});
 
@@ -31,6 +38,13 @@ export default function IgFreeWebinarGifts() {
             <p className="mt-5 text-sm font-semibold text-primary">وبینار افزایش مشتری ۲۰۲۷</p>
             <h1 className="mt-2 text-2xl font-black leading-relaxed">هدیه ویژه شما آماده است 🎁</h1>
           </header>
+          {headcount && (
+            <div className="mt-5 flex items-center justify-center gap-2 rounded-full bg-secondary px-4 py-2.5 text-sm font-bold text-secondary-foreground">
+              {headcount.live && <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-destructive" />}
+              <Users className="h-4 w-4" />
+              <span>{headcount.count.toLocaleString("fa-IR")} نفر در این سانس {headcount.live ? "شرکت کرده‌اند" : "ثبت‌نام کرده‌اند"}</span>
+            </div>
+          )}
           <div className="my-6 flex items-center gap-3 bg-muted px-4 py-4 rounded-lg">
             <FileCheck2 className="h-8 w-8 shrink-0 text-primary" />
             <div><h2 className="text-base font-bold leading-7">چک لیست شکست تبلیغات اینستاگرامی</h2><p className="text-sm leading-6">۶ اشتباه که باعث می‌شود تبلیغات شکست بخورد</p></div>
