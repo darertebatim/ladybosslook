@@ -8,6 +8,7 @@ test("email alone opens the campaign WhatsApp with the checklist PDF link", () =
   const message = url.searchParams.get("text") ?? "";
   assert.ok(message.includes("ali@example.com"));
   assert.ok(message.includes("https://ladybosslook.com/igads-checklist"));
+  assert.ok(message.includes("https://ladybosslook.com/casigads/special"));
 });
 
 test("invalid email cannot create a WhatsApp gift submission", () => {

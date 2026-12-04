@@ -621,7 +621,7 @@ const App = () => (
                   {!isNativeApp() && <Route path="/l/igfreewebinarali" element={<IgAdsLanding basePath="/l/igfreewebinarali" campaign={IGFREE_ALI_WEBINAR} />} />}
                   {!isNativeApp() && <Route path="/l/igfreewebinarali/thankyou" element={<ThankYouIgAds campaign={IGFREE_ALI_WEBINAR} />} />}
                   <Route path="/l/igfreewebinar/gifts" element={<IgFreeWebinarGifts />} />
-                  <Route path="/l/igfreewebinarali/gifts" element={<IgFreeWebinarGifts showHeadcount />} />
+                  <Route path="/l/igfreewebinarali/gifts" element={<IgFreeWebinarGifts />} />
                   <Route path={IG_ADS_CHECKLIST_PATH} element={<Redirect to={adsLostChecklist.url} />} />
                   <Route path="/r/powerfree" element={<IgAdsLanding basePath="/r/powerfree" campaign={POWERFREE_WEBINAR} />} />
                   <Route path="/r/powerfree/thankyou" element={<ThankYouIgAds campaign={POWERFREE_WEBINAR} />} />

@@ -13,6 +13,8 @@ export function buildIgFreeGiftWhatsAppUrl(input: z.input<typeof igFreeGiftSchem
     `📧 ایمیل: ${email.toLowerCase()}`,
     "🎁 چک لیست شکست تبلیغات اینستاگرامی (PDF):",
     `https://ladybosslook.com${IG_ADS_CHECKLIST_PATH}`,
+    "🎓 لینک برنامه:",
+    "https://ladybosslook.com/casigads/special",
     "🌺✅",
   ].join("\n\n");
   return `https://wa.me/${IGFREE_WEBINAR.whatsappNumber}?text=${encodeURIComponent(message)}`;
