@@ -219,7 +219,7 @@ export default function IgAdsLanding({ basePath = "/l/igadsfree", campaign }: { 
   const defaultTitle = campaign?.defaultTitle ?? "وبینار جذب مشتری با اینستاگرام ادز";
   const dc = campaign?.igadsClone ? undefined : campaign;
   /** Test page: email → session → name & business, each step saved right away. */
-  const progressive = campaignKey === "igfreewebinarali";
+  const progressive = campaignKey === "igfreewebinarali" || campaignKey === "igfreewebinar";
   const [signupOpen, setSignupOpen] = useState(false);
   /** Every dedicated campaign (including the /l/igfreewebinar clone) shows its own webinar name. */
   const ownTitle = campaign ? defaultTitle : "";
