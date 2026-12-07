@@ -29,3 +29,4 @@
 - Post-live campaign exclusions are enforced before recipient lookup in the shared sender, including manual/test calls, so scheduling changes cannot bypass disabled delivery.
 - IG Free direct-offer follow-ups use shared timing/eligibility helpers and round-scoped live gift records from both signup sources; the existing exact-job refresher schedules them on round changes, and dry-run requests inspect targeting without sending or marking delivery.
 - /l/igfreewebinarali uses ProgressiveWebinarSignup (email → session → name/business); later steps update the row only via the update-webinar-registration function with the signup's private token, because anon users can insert but never update form_submissions.
+- Webinar signups stuck before choosing a session get one hourly-checked reminder (send-pick-session-reminders) with HMAC-signed one-tap links (pick-webinar-session); only days with 2+ sessions qualify, so single-session signups are never asked.

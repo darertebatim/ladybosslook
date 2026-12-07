@@ -285,3 +285,9 @@ verify_jwt = true
 
 [functions.update-webinar-registration]
 verify_jwt = false
+
+[functions.pick-webinar-session]
+verify_jwt = false
+
+[functions.send-pick-session-reminders]
+verify_jwt = false
