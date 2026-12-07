@@ -1,0 +1,2 @@
+DROP POLICY IF EXISTS "Aperture buckets readable by all" ON public.aperture_buckets;
+CREATE POLICY "Aperture buckets readable: shared or own" ON public.aperture_buckets FOR SELECT TO anon, authenticated USING (user_id IS NULL OR user_id = auth.uid());
