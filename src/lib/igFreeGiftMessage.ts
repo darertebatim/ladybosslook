@@ -14,7 +14,7 @@ export function buildIgFreeGiftWhatsAppUrl(input: z.input<typeof igFreeGiftSchem
     "🎁 چک لیست شکست تبلیغات اینستاگرامی (PDF):",
     `https://ladybosslook.com${IG_ADS_CHECKLIST_PATH}`,
     "🎓 لینک دوره ۴ هفته‌ای جذب مشتری:",
-    "https://ladybosslook.com/casigads/special",
+    "https://ladybosslook.com/casigads/ig-ads-webinar",
     "🌺✅",
   ].join("\n\n");
   return `https://wa.me/${IGFREE_WEBINAR.whatsappNumber}?text=${encodeURIComponent(message)}`;

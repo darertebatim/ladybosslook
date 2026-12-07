@@ -40,6 +40,6 @@ test('buyers, unsubscribed and already sent recipients are excluded and duplicat
   assert.deepEqual(eligibleFollowupEmails(['buyer@x.com', 'unsub@x.com', 'sent@x.com', 'eligible@x.com', 'eligible@x.com'], new Set(['unsub@x.com']), new Set(['sent@x.com']), new Set(['buyer@x.com'])), ['eligible@x.com']);
 });
 test('IG Free offer and obstacle support destinations use the approved URLs', () => {
-  assert.equal(IGFREE_OFFER_URL, 'https://ladybosslook.com/casigads/special');
+  assert.equal(IGFREE_OFFER_URL, 'https://ladybosslook.com/casigads/ig-ads-webinar');
   assert.equal(new URL(igFreeWhatsAppUrl('24h')).pathname, '/16265028538');
 });

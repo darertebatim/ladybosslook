@@ -1,4 +1,4 @@
-export const IGFREE_OFFER_URL = "https://ladybosslook.com/casigads/special";
+export const IGFREE_OFFER_URL = "https://ladybosslook.com/casigads/ig-ads-webinar";
 export const IGFREE_FOLLOWUPS = {
   "2h": {
     subject: "وقتشه سیستم جذب مشتری بیزینست رو راه بندازی (دوره ۴ هفته‌ای) 🚀",
