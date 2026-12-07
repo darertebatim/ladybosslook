@@ -7,7 +7,7 @@ const corsHeaders = {
 };
 
 // Only campaigns that use the step-by-step signup may update their own rows.
-const ALLOWED_SOURCES = new Set(["igfreewebinarali_registration"]);
+const ALLOWED_SOURCES = new Set(["igfreewebinarali_registration", "igfreewebinar_registration"]);
 
 function json(body: Record<string, unknown>, status = 200) {
   return new Response(JSON.stringify(body), {
