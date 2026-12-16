@@ -10,14 +10,15 @@ const valid = {
   team: "small",
   revenue: "150_300k",
   acquisition: "referrals",
-  bottleneck: "Clients only come from referrals",
+  bottleneck: ["inconsistent_clients", "ineffective_ads"],
+  mainQuestion: "How can I make client flow predictable?",
 };
 
 test("each popup step requires its own answers without requiring later answers", () => {
   const answers: Partial<typeof valid> = {};
   AUDIT_STEPS.forEach((fields, step) => {
-    assert.deepEqual(Object.keys(validateAuditStep(step, answers)), fields);
-    fields.forEach((field) => { answers[field] = valid[field]; });
+    assert.deepEqual(Object.keys(validateAuditStep(step, answers)), fields.filter((field) => field !== "mainQuestion"));
+    fields.forEach((field) => { Object.assign(answers, { [field]: valid[field] }); });
     assert.deepEqual(validateAuditStep(step, answers), {});
   });
   assert.equal(auditApplicationSchema.safeParse(answers).success, true);
@@ -36,7 +37,9 @@ test("an application is saved with its stage answers and no phone or city", () =
     team: "small",
     revenue: "150_300k",
     acquisition: "referrals",
-    bottleneck: "Clients only come from referrals",
+    bottleneck: "ورودی مشتری‌هام منظم و قابل پیش‌بینی نیست؛ تبلیغاتم نتیجه کافی نمیاره",
+    bottleneck_choices: ["inconsistent_clients", "ineffective_ads"],
+    mainQuestion: "How can I make client flow predictable?",
   });
 });
 
@@ -51,7 +54,9 @@ test("the WhatsApp message goes to Ali with the applicant's name, business and a
   assert.ok(message.includes("sara@example.com"));
   assert.ok(message.includes("۳ تا ۵ سال"));
   assert.ok(message.includes("۱۵۰ تا ۳۰۰ هزار دلار"));
-  assert.ok(message.includes("Clients only come from referrals"));
+  assert.ok(message.includes("ورودی مشتری‌هام منظم و قابل پیش‌بینی نیست"));
+  assert.ok(message.includes("تبلیغاتم نتیجه کافی نمیاره"));
+  assert.ok(message.includes(valid.mainQuestion));
 });
 
 test("every stage question must be answered with one of its options", () => {
@@ -60,5 +65,20 @@ test("every stage question must be answered with one of its options", () => {
     assert.equal(auditApplicationSchema.safeParse({ ...valid, [key]: "something_else" }).success, false);
   }
   assert.equal(auditApplicationSchema.safeParse({ ...valid, email: "invalid" }).success, false);
-  assert.equal(auditApplicationSchema.safeParse({ ...valid, bottleneck: "" }).success, false);
+  assert.equal(auditApplicationSchema.safeParse({ ...valid, bottleneck: [] }).success, false);
+});
+
+test("multiple bottlenecks are accepted, deduplicated and unknown options are rejected", () => {
+  assert.deepEqual(auditApplicationSchema.parse({ ...valid, bottleneck: ["capacity", "capacity", "ineffective_ads"] }).bottleneck, ["capacity", "ineffective_ads"]);
+  assert.equal(auditApplicationSchema.safeParse({ ...valid, bottleneck: ["unknown"] }).success, false);
+});
+
+test("the main session question is optional and included only when supplied", () => {
+  for (const mainQuestion of [undefined, "", "  "]) {
+    const input = { ...valid, mainQuestion };
+    assert.equal(auditApplicationSchema.safeParse(input).success, true);
+    assert.equal(buildAuditSubmissionRow(input).meta.mainQuestion, "");
+    assert.equal(decodeURIComponent(buildAuditWhatsAppUrl(input)).includes("❓"), false);
+  }
+  assert.equal(auditApplicationSchema.safeParse({ ...valid, mainQuestion: "x".repeat(601) }).success, false);
 });

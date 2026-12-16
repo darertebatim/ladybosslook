@@ -16,7 +16,7 @@ interface Row {
   email: string;
   name: string | null;
   submitted_at: string;
-  meta: (Partial<Record<AuditQuestionKey, string>> & { business?: string; bottleneck?: string }) | null;
+  meta: (Partial<Record<AuditQuestionKey, string>> & { business?: string; bottleneck?: string; mainQuestion?: string }) | null;
 }
 
 /** Lead Center tab for /l/audit2027: one row per application, with the stage answers for picking who gets a session. */
@@ -45,14 +45,14 @@ export function AuditApplications() {
         if (filters[key] && r.meta?.[key] !== filters[key]) return false;
       }
       if (!q) return true;
-      return [r.email, r.name, r.meta?.business, r.meta?.bottleneck].some((v) => (v || '').toLowerCase().includes(q));
+      return [r.email, r.name, r.meta?.business, r.meta?.bottleneck, r.meta?.mainQuestion].some((v) => (v || '').toLowerCase().includes(q));
     });
   }, [rows, search, filters]);
 
   const uniqueEmails = useMemo(() => new Set((rows || []).map((r) => r.email.toLowerCase())).size, [rows]);
 
   const exportCsv = () => {
-    const header = ['email', 'name', 'business', ...AUDIT_QUESTION_KEYS, 'bottleneck', 'submitted_at'].join(',') + '\n';
+    const header = ['email', 'name', 'business', ...AUDIT_QUESTION_KEYS, 'bottleneck', 'main_question', 'submitted_at'].join(',') + '\n';
     const body = filtered
       .map((r) =>
         [
@@ -61,6 +61,7 @@ export function AuditApplications() {
           r.meta?.business || '',
           ...AUDIT_QUESTION_KEYS.map((k) => auditOptionLabel(k, r.meta?.[k])),
           r.meta?.bottleneck || '',
+          r.meta?.mainQuestion || '',
           r.submitted_at,
         ]
           .map(csvCell)
@@ -128,6 +129,7 @@ export function AuditApplications() {
                   <TableHead>Revenue</TableHead>
                   <TableHead>Clients from</TableHead>
                   <TableHead className="min-w-[260px]">#1 bottleneck</TableHead>
+                  <TableHead className="min-w-[260px]">Main question</TableHead>
                   <TableHead>Applied</TableHead>
                 </TableRow>
               </TableHeader>
@@ -143,6 +145,7 @@ export function AuditApplications() {
                       <TableCell key={k} className="whitespace-nowrap">{auditOptionLabel(k, r.meta?.[k]) || '—'}</TableCell>
                     ))}
                     <TableCell dir="auto" className="whitespace-pre-wrap text-sm">{r.meta?.bottleneck || '—'}</TableCell>
+                    <TableCell dir="auto" className="whitespace-pre-wrap text-sm">{r.meta?.mainQuestion || '—'}</TableCell>
                     <TableCell className="whitespace-nowrap text-xs text-muted-foreground">{new Date(r.submitted_at).toLocaleString()}</TableCell>
                   </TableRow>
                 ))}

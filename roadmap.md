@@ -48,3 +48,4 @@
 - [x] Enable revised IG Free attendee-only follow-ups at 2h and 24h after start with the special offer; 15 tests and authenticated no-send checks pass, deployment and exact jobs verified.
 
 - [x] Change Audit 2027 to a seven-step popup with validation and back navigation; desktop/mobile flow and mocked final saving/WhatsApp handoff verified.
+- [x] Add multi-select bottlenecks, an optional main question, and a thank-you page after the WhatsApp handoff; six rules tests and desktop/mobile mocked saving, WhatsApp, refresh and blocked-popup fallback checks passed. Independent review found no issues.

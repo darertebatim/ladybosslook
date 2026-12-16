@@ -32,3 +32,4 @@
 - Webinar signups stuck before choosing a session get one hourly-checked reminder (send-pick-session-reminders) with HMAC-signed one-tap links (pick-webinar-session); only days with 2+ sessions qualify, so single-session signups are never asked.
 - /l/audit2027 applications are form_submissions rows whose answers live in meta; questions, validation, the saved row and the WhatsApp message all come from src/lib/audit2027.ts so the page and the Lead Center tab cannot drift apart.
 - Audit application popup steps validate visible fields using the shared schema and save only at final submission, so navigating steps never creates incomplete applications.
+- Audit bottlenecks store stable choice IDs plus readable legacy text in meta; the optional main question shares saving, admin display and WhatsApp delivery. After a successful save, open WhatsApp separately and replace the form with the thank-you route, keeping personal details out of URLs.

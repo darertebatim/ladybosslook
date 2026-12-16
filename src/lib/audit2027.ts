@@ -3,6 +3,17 @@ import { z } from "zod";
 /** form_submissions.source for /l/audit2027 applications */
 export const AUDIT2027_SOURCE = "audit2027_application";
 export const AUDIT2027_WHATSAPP = "16265028538";
+export const AUDIT2027_THANKYOU_PATH = "/l/audit2027/thankyou";
+export const AUDIT_MAIN_QUESTION = "اگر تو این جلسه فقط به یک سؤال جواب بگیرید که کمک کنه از سقف فعلی بیزینستون عبور کنید، اون سؤال چیه؟";
+export const AUDIT_BOTTLENECK_OPTIONS = [
+  { value: "inconsistent_clients", fa: "ورودی مشتری‌هام منظم و قابل پیش‌بینی نیست" },
+  { value: "unqualified_inquiries", fa: "پیام و تماس دارم، ولی مشتری مناسب کم دارم" },
+  { value: "low_conversion", fa: "خیلی از متقاضی‌ها به مشتری تبدیل نمی‌شن" },
+  { value: "ineffective_ads", fa: "تبلیغاتم نتیجه کافی نمیاره" },
+  { value: "capacity", fa: "وقت یا ظرفیت تیمم برای رشد کافی نیست" },
+  { value: "unclear_priority", fa: "نمی‌دونم برای رشد اول روی چی تمرکز کنم" },
+  { value: "other", fa: "مانع دیگه‌ای دارم" },
+];
 
 interface Option {
   value: string;
@@ -67,7 +78,8 @@ export const auditApplicationSchema = z.object({
   team: choice("team"),
   revenue: choice("revenue"),
   acquisition: choice("acquisition"),
-  bottleneck: z.string().trim().min(5, "چند کلمه درباره‌اش بنویسید.").max(600, "حداکثر ۶۰۰ کاراکتر."),
+  bottleneck: z.array(z.string().refine((v) => AUDIT_BOTTLENECK_OPTIONS.some((o) => o.value === v), "گزینه معتبر انتخاب کنید.")).min(1, "حداقل یک گزینه انتخاب کنید.").max(AUDIT_BOTTLENECK_OPTIONS.length).transform((values) => [...new Set(values)]),
+  mainQuestion: z.string().trim().max(600, "حداکثر ۶۰۰ کاراکتر.").optional(),
 });
 
 export type AuditApplication = z.infer<typeof auditApplicationSchema>;
@@ -79,17 +91,21 @@ export const AUDIT_STEPS: (keyof AuditApplication)[][] = [
   ["team"],
   ["revenue"],
   ["acquisition"],
-  ["bottleneck"],
+  ["bottleneck", "mainQuestion"],
 ];
 
 /** Validate only the visible step; no application is saved until final submission. */
-export function validateAuditStep(step: number, values: Partial<Record<keyof AuditApplication, string>>) {
+export function validateAuditStep(step: number, values: Partial<AuditApplication>) {
   const errors: Partial<Record<keyof AuditApplication, string>> = {};
   for (const key of AUDIT_STEPS[step] ?? []) {
-    const result = auditApplicationSchema.shape[key].safeParse(values[key] ?? "");
+    const result = auditApplicationSchema.shape[key].safeParse(values[key] ?? (key === "bottleneck" ? [] : ""));
     if (!result.success) errors[key] = result.error.issues[0].message;
   }
   return errors;
+}
+
+export function auditBottleneckLabels(values: string[]): string {
+  return values.map((value) => AUDIT_BOTTLENECK_OPTIONS.find((o) => o.value === value)?.fa ?? "").filter(Boolean).join("؛ ");
 }
 
 export function auditOptionLabel(key: AuditQuestionKey, value: string | null | undefined, lang: "fa" | "en" = "en"): string {
@@ -113,7 +129,9 @@ export function buildAuditSubmissionRow(input: z.input<typeof auditApplicationSc
       team: a.team,
       revenue: a.revenue,
       acquisition: a.acquisition,
-      bottleneck: a.bottleneck,
+      bottleneck: auditBottleneckLabels(a.bottleneck),
+      bottleneck_choices: a.bottleneck,
+      mainQuestion: a.mainQuestion || "",
     },
   };
 }
@@ -133,7 +151,8 @@ export function buildAuditWhatsAppUrl(input: z.input<typeof auditApplicationSche
       `📊 فروش سالانه: ${auditOptionLabel("revenue", a.revenue, "fa")}`,
       `🎯 ورودی مشتری: ${auditOptionLabel("acquisition", a.acquisition, "fa")}`,
     ].join("\n"),
-    `🚧 بزرگ‌ترین مانع برای ۲۰۲۷:\n${a.bottleneck}`,
+    `🚧 موانع رشد برای ۲۰۲۷:\n${auditBottleneckLabels(a.bottleneck)}`,
+    ...(a.mainQuestion ? [`❓ سؤال اصلی من برای جلسه:\n${a.mainQuestion}`] : []),
     "ممنون میشم اگر انتخاب شدم، زمان جلسه رو هماهنگ کنیم 🌺",
   ].join("\n\n");
   return `https://wa.me/${AUDIT2027_WHATSAPP}?text=${encodeURIComponent(message)}`;

@@ -253,6 +253,7 @@ const IgThreeGate = lazy(() => import("@/pages/IgThreeGate"));
 const IgThreeWatch = lazy(() => import("@/pages/IgThreeWatch"));
 const IgAdsInGate = lazy(() => import("@/pages/IgAdsInGate"));
 const Audit2027 = lazy(() => import("@/pages/Audit2027"));
+const Audit2027ThankYou = lazy(() => import("@/pages/Audit2027ThankYou"));
 const HolidaySalesLanding = lazy(() => import("@/pages/HolidaySalesLanding"));
 const FarewellPage = lazy(() => import("@/pages/FarewellPage"));
 const CustomerWithIgAdsLanding = lazy(() => import("@/pages/CustomerWithIgAdsLanding"));
@@ -631,6 +632,7 @@ const App = () => (
                   <Route path="/l/igthree" element={<IgThreeGate />} />
                   <Route path="/l/igadsin" element={<IgAdsInGate />} />
                   <Route path="/l/audit2027" element={<Audit2027 />} />
+                  <Route path="/l/audit2027/thankyou" element={<Audit2027ThankYou />} />
                   <Route path="/l/holidaysales" element={<HolidaySalesLanding />} />
                   <Route path="/l/igthree/watch" element={<IgThreeWatch />} />
                   <Route path="/l/farewell" element={<FarewellPage />} />

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { CheckCircle2, MessageCircle, ShieldCheck, Timer, UserCheck, Users } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { SEOHead } from "@/components/SEOHead";
@@ -8,14 +9,17 @@ import {
   AUDIT_QUESTIONS,
   AUDIT_QUESTION_KEYS,
   AUDIT_STEPS,
+  AUDIT_BOTTLENECK_OPTIONS,
+  AUDIT_MAIN_QUESTION,
+  AUDIT2027_THANKYOU_PATH,
   validateAuditStep,
   auditApplicationSchema,
   buildAuditSubmissionRow,
   buildAuditWhatsAppUrl,
-  type AuditQuestionKey,
+  type AuditApplication,
 } from "@/lib/audit2027";
 
-type FieldKey = "name" | "email" | "business" | "bottleneck" | AuditQuestionKey;
+type FieldKey = keyof AuditApplication;
 
 const CHECKPOINTS = [
   {
@@ -36,6 +40,7 @@ const inputClass =
   "min-h-[52px] w-full rounded-xl border-2 border-neutral-300 bg-neutral-50 px-4 text-base text-neutral-900 outline-none focus:border-orange-500 focus:bg-white";
 
 export default function Audit2027() {
+  const navigate = useNavigate();
   const { toast } = useToast();
   const formRef = useRef<HTMLFormElement>(null);
   const [open, setOpen] = useState(false);
@@ -45,11 +50,11 @@ export default function Audit2027() {
   useEffect(() => {
     if (open) formRef.current?.querySelector<HTMLInputElement | HTMLTextAreaElement>("input, textarea")?.focus();
   }, [step, open]);
-  const [values, setValues] = useState<Partial<Record<FieldKey, string>>>({});
+  const [values, setValues] = useState<Partial<AuditApplication>>({ bottleneck: [] });
   const [errors, setErrors] = useState<Partial<Record<FieldKey, string>>>({});
   const [submitting, setSubmitting] = useState(false);
 
-  const set = (key: FieldKey, value: string) => {
+  const set = <K extends FieldKey>(key: K, value: AuditApplication[K]) => {
     setValues((prev) => ({ ...prev, [key]: value }));
     setErrors((prev) => ({ ...prev, [key]: undefined }));
   };
@@ -68,7 +73,7 @@ export default function Audit2027() {
       setStep(step + 1);
       return;
     }
-    const parsed = auditApplicationSchema.safeParse({ name: "", email: "", business: "", bottleneck: "", ...values });
+    const parsed = auditApplicationSchema.safeParse({ name: "", email: "", business: "", bottleneck: [], ...values });
     if (!parsed.success) {
       const fieldErrors = parsed.error.flatten().fieldErrors as Partial<Record<FieldKey, string[]>>;
       const next: Partial<Record<FieldKey, string>> = {};
@@ -79,11 +84,17 @@ export default function Audit2027() {
       return;
     }
     setSubmitting(true);
+    // Reserve a tab during the click so browsers allow WhatsApp after the async save.
+    const whatsappWindow = window.open("about:blank", "_blank");
+    if (whatsappWindow) whatsappWindow.opener = null;
     try {
       const { error } = await (supabase as any).from("form_submissions").insert(buildAuditSubmissionRow(parsed.data));
       if (error) throw error;
-      window.location.assign(buildAuditWhatsAppUrl(parsed.data));
+      const whatsappUrl = buildAuditWhatsAppUrl(parsed.data);
+      if (whatsappWindow) whatsappWindow.location.href = whatsappUrl;
+      navigate(AUDIT2027_THANKYOU_PATH, { replace: true, state: { auditSubmitted: true, whatsappUrl } });
     } catch (err) {
+      whatsappWindow?.close();
       console.error("audit2027 submit failed", err);
       toast({ title: "خطا", description: "درخواست ثبت نشد. لطفاً دوباره تلاش کنید.", variant: "destructive" });
       setSubmitting(false);
@@ -202,8 +213,20 @@ export default function Audit2027() {
             );
           })}
 
-          {currentFields.includes("bottleneck") && <TextField id="bottleneck" label="بزرگ‌ترین مانع رشد بیزینستون برای ۲۰۲۷ چیه؟" en="" hint="در یکی دو جمله، با زبان خودتون بنویسید." error={errors.bottleneck}>
-            <textarea id="audit-bottleneck" rows={3} maxLength={600} value={values.bottleneck ?? ""} onChange={(e) => set("bottleneck", e.target.value)} className={`${inputClass} py-3 leading-7`} />
+          {currentFields.includes("bottleneck") && <fieldset className="space-y-2">
+            <legend className="text-sm font-bold leading-7">بزرگ‌ترین مانع رشد بیزینستون برای ۲۰۲۷ چیه؟</legend>
+            <p className="text-xs text-muted-foreground">می‌تونید چند گزینه انتخاب کنید.</p>
+            {AUDIT_BOTTLENECK_OPTIONS.map((option) => (
+              <label key={option.value} className="flex min-h-[48px] cursor-pointer items-center gap-3 rounded-xl bg-muted px-3 py-2 text-sm font-semibold text-foreground">
+                <input type="checkbox" checked={values.bottleneck?.includes(option.value) ?? false} onChange={(e) => set("bottleneck", e.target.checked ? [...(values.bottleneck ?? []), option.value] : (values.bottleneck ?? []).filter((v) => v !== option.value))} className="h-5 w-5 shrink-0 accent-primary" />
+                {option.fa}
+              </label>
+            ))}
+            {errors.bottleneck && <p role="alert" className="text-xs font-semibold text-destructive">{errors.bottleneck}</p>}
+          </fieldset>}
+
+          {currentFields.includes("mainQuestion") && <TextField id="mainQuestion" label={`${AUDIT_MAIN_QUESTION} (اختیاری)`} en="" hint="اگر سؤال مشخصی دارید، اینجا بنویسید. می‌تونید خالی بگذارید." error={errors.mainQuestion}>
+            <textarea id="audit-mainQuestion" rows={3} maxLength={600} value={values.mainQuestion ?? ""} onChange={(e) => set("mainQuestion", e.target.value)} className={`${inputClass} py-3 leading-7`} />
           </TextField>}
 
           <div className="flex gap-2">
