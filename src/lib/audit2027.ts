@@ -72,6 +72,26 @@ export const auditApplicationSchema = z.object({
 
 export type AuditApplication = z.infer<typeof auditApplicationSchema>;
 
+export const AUDIT_STEPS: (keyof AuditApplication)[][] = [
+  ["email"],
+  ["name", "business"],
+  ["years"],
+  ["team"],
+  ["revenue"],
+  ["acquisition"],
+  ["bottleneck"],
+];
+
+/** Validate only the visible step; no application is saved until final submission. */
+export function validateAuditStep(step: number, values: Partial<Record<keyof AuditApplication, string>>) {
+  const errors: Partial<Record<keyof AuditApplication, string>> = {};
+  for (const key of AUDIT_STEPS[step] ?? []) {
+    const result = auditApplicationSchema.shape[key].safeParse(values[key] ?? "");
+    if (!result.success) errors[key] = result.error.issues[0].message;
+  }
+  return errors;
+}
+
 export function auditOptionLabel(key: AuditQuestionKey, value: string | null | undefined, lang: "fa" | "en" = "en"): string {
   const option = (AUDIT_QUESTIONS[key].options as Option[]).find((o) => o.value === value);
   return option ? option[lang] : "";

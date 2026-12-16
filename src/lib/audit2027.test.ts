@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import { strict as assert } from "node:assert";
-import { auditApplicationSchema, buildAuditSubmissionRow, buildAuditWhatsAppUrl } from "./audit2027";
+import { AUDIT_STEPS, validateAuditStep, auditApplicationSchema, buildAuditSubmissionRow, buildAuditWhatsAppUrl } from "./audit2027";
 
 const valid = {
   name: " Sara Ahmadi ",
@@ -12,6 +12,16 @@ const valid = {
   acquisition: "referrals",
   bottleneck: "Clients only come from referrals",
 };
+
+test("each popup step requires its own answers without requiring later answers", () => {
+  const answers: Partial<typeof valid> = {};
+  AUDIT_STEPS.forEach((fields, step) => {
+    assert.deepEqual(Object.keys(validateAuditStep(step, answers)), fields);
+    fields.forEach((field) => { answers[field] = valid[field]; });
+    assert.deepEqual(validateAuditStep(step, answers), {});
+  });
+  assert.equal(auditApplicationSchema.safeParse(answers).success, true);
+});
 
 test("an application is saved with its stage answers and no phone or city", () => {
   const row = buildAuditSubmissionRow(valid);

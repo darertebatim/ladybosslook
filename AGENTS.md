@@ -31,3 +31,4 @@
 - /l/igfreewebinarali uses ProgressiveWebinarSignup (email → session → name/business); later steps update the row only via the update-webinar-registration function with the signup's private token, because anon users can insert but never update form_submissions.
 - Webinar signups stuck before choosing a session get one hourly-checked reminder (send-pick-session-reminders) with HMAC-signed one-tap links (pick-webinar-session); only days with 2+ sessions qualify, so single-session signups are never asked.
 - /l/audit2027 applications are form_submissions rows whose answers live in meta; questions, validation, the saved row and the WhatsApp message all come from src/lib/audit2027.ts so the page and the Lead Center tab cannot drift apart.
+- Audit application popup steps validate visible fields using the shared schema and save only at final submission, so navigating steps never creates incomplete applications.
