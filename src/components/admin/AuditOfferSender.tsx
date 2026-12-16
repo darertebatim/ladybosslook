@@ -63,7 +63,10 @@ export function AuditOfferSender() {
     },
     onError: (e: Error) => toast.error(e.message || 'Could not send'),
     // Recount even after a failed or timed-out request: part of the list may already have been sent.
-    onSettled: () => queryClient.invalidateQueries({ queryKey: ['audit-offer-preview'] }),
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ['audit-offer-preview'] });
+      queryClient.invalidateQueries({ queryKey: ['audit-offer-email-stats'] });
+    },
   });
 
   const test = useMutation({

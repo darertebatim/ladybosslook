@@ -12,6 +12,7 @@ import { AuditApplications } from '@/components/admin/AuditApplications';
 import { GenericWebinarSignups } from '@/components/admin/GenericWebinarSignups';
 import { WebinarEmailSender } from '@/components/admin/WebinarEmailSender';
 import { AuditOfferSender } from '@/components/admin/AuditOfferSender';
+import { AuditEmailStats } from '@/components/admin/AuditEmailStats';
 import { WebinarEmailEngagement } from '@/components/admin/WebinarEmailEngagement';
 import { WebinarRoundBreakdown } from '@/components/admin/WebinarRoundBreakdown';
 
@@ -199,6 +200,7 @@ export default function LeadCenter() {
         </TabsContent>
         <TabsContent value="audit2027" className="space-y-6">
           <AuditOfferSender />
+          <AuditEmailStats />
           <AuditApplications />
         </TabsContent>
         <TabsContent value="igthree" className="space-y-6">
