@@ -4,6 +4,19 @@ import { z } from "zod";
 export const AUDIT2027_SOURCE = "audit2027_application";
 export const AUDIT2027_WHATSAPP = "16265028538";
 export const AUDIT2027_THANKYOU_PATH = "/l/audit2027/thankyou";
+// The applicant's ready WhatsApp message, kept on their own device so the thank-you page can resend it after a reload.
+const AUDIT_WHATSAPP_URL_KEY = "audit2027_whatsapp_url";
+const AUDIT_WHATSAPP_PREFIX = `https://wa.me/${"16265028538"}?text=`;
+export const AUDIT_WHATSAPP_GENERIC_URL = AUDIT_WHATSAPP_PREFIX + encodeURIComponent("سلام استاد علی\nمن فرم درخواست مشاوره آنالیز بیزینس برای ۲۰۲۷ رو پر کردم.");
+export function isAuditWhatsAppUrl(value: unknown): value is string {
+  return typeof value === "string" && value.startsWith(AUDIT_WHATSAPP_PREFIX);
+}
+export function saveAuditWhatsAppUrl(url: string) {
+  try { localStorage.setItem(AUDIT_WHATSAPP_URL_KEY, url); } catch { /* private mode */ }
+}
+export function loadAuditWhatsAppUrl(): string | null {
+  try { const v = localStorage.getItem(AUDIT_WHATSAPP_URL_KEY); return isAuditWhatsAppUrl(v) ? v : null; } catch { return null; }
+}
 /** Query parameter the offer email uses to pre-fill the applicant's email (base64url, so no address shows in the link). */
 export const AUDIT_EMAIL_PARAM = "e";
 

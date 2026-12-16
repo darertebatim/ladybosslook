@@ -18,6 +18,7 @@ import {
   auditApplicationSchema,
   buildAuditSubmissionRow,
   buildAuditWhatsAppUrl,
+  saveAuditWhatsAppUrl,
   type AuditApplication,
 } from "@/lib/audit2027";
 
@@ -100,6 +101,7 @@ export default function Audit2027() {
       // Recap + next step by email; the application is already saved, so a failure here is not shown.
       supabase.functions.invoke("send-audit-confirmation", { body: { email: parsed.data.email } }).catch(() => {});
       const whatsappUrl = buildAuditWhatsAppUrl(parsed.data);
+      saveAuditWhatsAppUrl(whatsappUrl);
       if (whatsappWindow) whatsappWindow.location.href = whatsappUrl;
       navigate(AUDIT2027_THANKYOU_PATH, { replace: true, state: { auditSubmitted: true, whatsappUrl } });
     } catch (err) {
