@@ -8,6 +8,7 @@ import { IgAdsRoundStats } from '@/components/admin/IgAdsRoundStats';
 import { WebinarAutomationLog } from '@/components/admin/WebinarAutomationLog';
 import { SixTrapsSignups } from '@/components/admin/SixTrapsSignups';
 import { SmartInstaSignups } from '@/components/admin/SmartInstaSignups';
+import { AuditApplications } from '@/components/admin/AuditApplications';
 import { GenericWebinarSignups } from '@/components/admin/GenericWebinarSignups';
 import { WebinarEmailSender } from '@/components/admin/WebinarEmailSender';
 import { WebinarEmailEngagement } from '@/components/admin/WebinarEmailEngagement';
@@ -35,7 +36,7 @@ export default function LeadCenter() {
   const [tab, setTab] = useState('campaigns');
   const { inactive } = useInactiveLeadCampaigns();
   const show = (key: string) => !inactive.includes(key);
-  const campaignTabKeys = ['sixtraps', 'smartinsta', 'igads', 'igfreewebinar', 'igfreewebinarali', 'aliagads', 'customerwithigads', 'igthree', 'igadsin', 'assertive', 'startads', 'powerfree'];
+  const campaignTabKeys = ['sixtraps', 'smartinsta', 'igads', 'igfreewebinar', 'igfreewebinarali', 'aliagads', 'customerwithigads', 'igthree', 'igadsin', 'audit2027', 'assertive', 'startads', 'powerfree'];
   const visibleCampaignTabs = campaignTabKeys.filter(show).length;
   const colCount = 2 + visibleCampaignTabs;
 
@@ -77,6 +78,7 @@ export default function LeadCenter() {
           )}
           {show('igthree') && <TabsTrigger value="igthree">IG Three</TabsTrigger>}
           {show('igadsin') && <TabsTrigger value="igadsin">IG Ads In</TabsTrigger>}
+          {show('audit2027') && <TabsTrigger value="audit2027">Audit 2027</TabsTrigger>}
           {show('assertive') && <TabsTrigger value="assertive">Assertive</TabsTrigger>}
           {show('startads') && <TabsTrigger value="startads">Start Ads</TabsTrigger>}
           {show('powerfree') && <TabsTrigger value="powerfree">PowerFree</TabsTrigger>}
@@ -193,6 +195,9 @@ export default function LeadCenter() {
 
         <TabsContent value="igadsin" className="space-y-6">
           <GenericWebinarSignups campaign={igadsin} />
+        </TabsContent>
+        <TabsContent value="audit2027" className="space-y-6">
+          <AuditApplications />
         </TabsContent>
         <TabsContent value="igthree" className="space-y-6">
           <GenericWebinarSignups campaign={igthree} />

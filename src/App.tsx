@@ -252,6 +252,7 @@ import { POWERFREE_WEBINAR, IGFREE_WEBINAR, IGFREE_ALI_WEBINAR } from "@/lib/ded
 const IgThreeGate = lazy(() => import("@/pages/IgThreeGate"));
 const IgThreeWatch = lazy(() => import("@/pages/IgThreeWatch"));
 const IgAdsInGate = lazy(() => import("@/pages/IgAdsInGate"));
+const Audit2027 = lazy(() => import("@/pages/Audit2027"));
 const HolidaySalesLanding = lazy(() => import("@/pages/HolidaySalesLanding"));
 const FarewellPage = lazy(() => import("@/pages/FarewellPage"));
 const CustomerWithIgAdsLanding = lazy(() => import("@/pages/CustomerWithIgAdsLanding"));
@@ -629,6 +630,7 @@ const App = () => (
                   {!isNativeApp() && <Route path="/r/powerfree/giftsvip" element={<GiftsAliLotfiVip />} />}
                   <Route path="/l/igthree" element={<IgThreeGate />} />
                   <Route path="/l/igadsin" element={<IgAdsInGate />} />
+                  <Route path="/l/audit2027" element={<Audit2027 />} />
                   <Route path="/l/holidaysales" element={<HolidaySalesLanding />} />
                   <Route path="/l/igthree/watch" element={<IgThreeWatch />} />
                   <Route path="/l/farewell" element={<FarewellPage />} />
