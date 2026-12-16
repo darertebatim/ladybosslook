@@ -7,6 +7,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 import { z } from "npm:zod@3.23.8";
 import { buildUnsubUrl, unsubHeaders, appendUnsubFooter } from "../_shared/unsubscribe.ts";
 import { escapeHtml, maskEmail } from "../_shared/caller-auth.ts";
+import { bottleneckText } from "./labels.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
@@ -62,6 +63,12 @@ Deno.serve(async (req) => {
       .order("submitted_at", { ascending: false }).limit(1);
     if (error) throw error;
     const row = rows?.[0];
+    // One confirmation per address per day, however many applications are saved for it.
+    const dayAgo = new Date(Date.now() - 24 * 60 * 60_000).toISOString();
+    const { data: recent, error: recentError } = await supabase.from("form_submissions").select("id")
+      .eq("source", SOURCE).eq("email", email).gte("submitted_at", dayAgo).not("meta->>confirmation_sent_at", "is", null).limit(1);
+    if (recentError) throw recentError;
+    if (recent?.length) return json({ ok: true });
     // Same answer whether or not an application exists, so the endpoint reveals nothing.
     if (!row || row.meta?.confirmation_sent_at) return json({ ok: true });
 
@@ -78,7 +85,7 @@ Deno.serve(async (req) => {
     const a = {
       name: clip(row.name, 100),
       business: clip(row.meta?.business, 150),
-      bottleneck: clip(row.meta?.bottleneck, 600),
+      bottleneck: bottleneckText(row.meta?.bottleneck_choices),
       question: clip(row.meta?.mainQuestion, 600),
     };
     const whatsappText = [

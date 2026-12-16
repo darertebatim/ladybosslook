@@ -59,9 +59,10 @@ export function AuditOfferSender() {
     mutationFn: () => call(target),
     onSuccess: (r) => {
       toast[r.failed ? 'warning' : 'success'](`Sent to ${r.sent} people${r.failed ? `, ${r.failed} failed` : ''}`);
-      queryClient.invalidateQueries({ queryKey: ['audit-offer-preview'] });
     },
     onError: (e: Error) => toast.error(e.message || 'Could not send'),
+    // Recount even after a failed or timed-out request: part of the list may already have been sent.
+    onSettled: () => queryClient.invalidateQueries({ queryKey: ['audit-offer-preview'] }),
   });
 
   const test = useMutation({

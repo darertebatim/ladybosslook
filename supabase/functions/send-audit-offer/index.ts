@@ -122,7 +122,7 @@ Deno.serve(async (req) => {
       paged((f) => supabase.from("form_submissions").select("email").eq("source", APPLICATION_SOURCE).order("id").range(f, f + 999)),
       fetchUnsubscribed(supabase, unique),
       resend ? Promise.resolve([]) : paged((f) => supabase.from("email_delivery_events").select("recipient")
-        .eq("tags->>campaign", CAMPAIGN).in("event_type", ["sent", "delivered"]).order("id").range(f, f + 999)),
+        .eq("tags->>campaign", CAMPAIGN).in("event_type", ["queued", "sent", "delivered"]).order("id").range(f, f + 999)),
     ]);
     const { recipients, counts } = selectRecipients(unique, {
       buyers,
@@ -147,21 +147,27 @@ Deno.serve(async (req) => {
     }
 
     let sent = 0, failed = 0;
+    const runDay = new Date().toISOString().slice(0, 10);
     for (let i = 0; i < recipients.length; i += 100) {
       const batch = recipients.slice(i, i + 100);
-      const ids = await sendBatch(await Promise.all(batch.map((e) => message(e, false))));
-      if (!ids) failed += batch.length;
-      else {
-        sent += batch.length;
-        const now = new Date().toISOString();
-        // Record the send right away so a second press cannot email the same people
-        // before the delivery report arrives; the report's own row is then a duplicate.
-        const { error: markError } = await supabase.from("email_delivery_events").upsert(
-          batch.map((e, idx) => ({ resend_email_id: ids[idx] ?? `${CAMPAIGN}:${e}:${now}`, event_type: "sent", recipient: e, subject: SUBJECT, tags: { campaign: CAMPAIGN }, occurred_at: now })),
-          { onConflict: "resend_email_id,event_type", ignoreDuplicates: true },
-        );
-        if (markError) console.error("sent marker failed", markError.message);
-        await supabase.from("email_logs").insert(batch.map((e, idx) => ({ recipient_email: e, status: "success", resend_id: ids[idx] ?? null })));
+      // Claim each person before sending: the claim is unique per address, so an overlapping
+      // or repeated run gets nothing back for people another run already took.
+      const claimKey = (e: string) => `${CAMPAIGN}:${e}${resend ? `:${runDay}` : ""}`;
+      const { data: claimedRows, error: claimError } = await supabase.from("email_delivery_events").upsert(
+        batch.map((e) => ({ resend_email_id: claimKey(e), event_type: "queued", recipient: e, subject: SUBJECT, tags: { campaign: CAMPAIGN }, occurred_at: new Date().toISOString() })),
+        { onConflict: "resend_email_id,event_type", ignoreDuplicates: true },
+      ).select("recipient");
+      if (claimError) throw claimError;
+      const claimed = (claimedRows || []).map((r: any) => norm(r.recipient));
+      if (!claimed.length) continue;
+      const ids = await sendBatch(await Promise.all(claimed.map((e) => message(e, false))));
+      if (!ids) {
+        failed += claimed.length;
+        // Release the claims so these people can be retried.
+        await supabase.from("email_delivery_events").delete().eq("event_type", "queued").in("resend_email_id", claimed.map(claimKey));
+      } else {
+        sent += claimed.length;
+        await supabase.from("email_logs").insert(claimed.map((e, idx) => ({ recipient_email: e, status: "success", resend_id: ids[idx] ?? null })));
       }
       if (i + 100 < recipients.length) await new Promise((r) => setTimeout(r, 600));
     }
