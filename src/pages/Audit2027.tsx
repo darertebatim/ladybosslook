@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { CheckCircle2, MessageCircle, ShieldCheck, Timer, UserCheck, Users } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { SEOHead } from "@/components/SEOHead";
@@ -12,6 +12,8 @@ import {
   AUDIT_BOTTLENECK_OPTIONS,
   AUDIT_MAIN_QUESTION,
   AUDIT2027_THANKYOU_PATH,
+  AUDIT_EMAIL_PARAM,
+  decodeAuditEmailParam,
   validateAuditStep,
   auditApplicationSchema,
   buildAuditSubmissionRow,
@@ -50,7 +52,12 @@ export default function Audit2027() {
   useEffect(() => {
     if (open) formRef.current?.querySelector<HTMLInputElement | HTMLTextAreaElement>("input, textarea")?.focus();
   }, [step, open]);
-  const [values, setValues] = useState<Partial<AuditApplication>>({ bottleneck: [] });
+  const [searchParams] = useSearchParams();
+  // People arriving from the offer email get their address filled in already.
+  const [values, setValues] = useState<Partial<AuditApplication>>(() => {
+    const email = decodeAuditEmailParam(searchParams.get(AUDIT_EMAIL_PARAM));
+    return email ? { bottleneck: [], email } : { bottleneck: [] };
+  });
   const [errors, setErrors] = useState<Partial<Record<FieldKey, string>>>({});
   const [submitting, setSubmitting] = useState(false);
 
@@ -90,6 +97,8 @@ export default function Audit2027() {
     try {
       const { error } = await (supabase as any).from("form_submissions").insert(buildAuditSubmissionRow(parsed.data));
       if (error) throw error;
+      // Recap + next step by email; the application is already saved, so a failure here is not shown.
+      supabase.functions.invoke("send-audit-confirmation", { body: { email: parsed.data.email } }).catch(() => {});
       const whatsappUrl = buildAuditWhatsAppUrl(parsed.data);
       if (whatsappWindow) whatsappWindow.location.href = whatsappUrl;
       navigate(AUDIT2027_THANKYOU_PATH, { replace: true, state: { auditSubmitted: true, whatsappUrl } });

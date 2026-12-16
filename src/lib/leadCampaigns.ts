@@ -68,7 +68,7 @@ export const LEAD_CAMPAIGNS: LeadCampaign[] = [
     labelFa: 'مشاوره آنالیز ۳۰ دقیقه‌ای بیزینس',
     programSlug: 'audit2027',
     landingPath: '/l/audit2027',
-    thankYouPath: '/l/audit2027',
+    thankYouPath: '/l/audit2027/thankyou',
     regSource: 'audit2027_application',
     extraSources: [],
     metaEvent: 'none',

@@ -4,6 +4,22 @@ import { z } from "zod";
 export const AUDIT2027_SOURCE = "audit2027_application";
 export const AUDIT2027_WHATSAPP = "16265028538";
 export const AUDIT2027_THANKYOU_PATH = "/l/audit2027/thankyou";
+/** Query parameter the offer email uses to pre-fill the applicant's email (base64url, so no address shows in the link). */
+export const AUDIT_EMAIL_PARAM = "e";
+
+/** Reads the pre-fill value from an offer-email link; anything that is not a valid email is ignored. */
+export function decodeAuditEmailParam(value: string | null | undefined): string {
+  if (!value || value.length > 400) return "";
+  try {
+    const binary = atob(value.replace(/-/g, "+").replace(/_/g, "/"));
+    const text = new TextDecoder().decode(Uint8Array.from(binary, (c) => c.charCodeAt(0)));
+    const parsed = z.string().trim().toLowerCase().email().max(254).safeParse(text);
+    return parsed.success ? parsed.data : "";
+  } catch {
+    return "";
+  }
+}
+
 export const AUDIT_MAIN_QUESTION = "اگر تو این جلسه فقط به یک سؤال جواب بگیرید که کمک کنه از سقف فعلی بیزینستون عبور کنید، اون سؤال چیه؟";
 export const AUDIT_BOTTLENECK_OPTIONS = [
   { value: "inconsistent_clients", fa: "ورودی مشتری‌هام منظم و قابل پیش‌بینی نیست" },

@@ -291,3 +291,9 @@ verify_jwt = false
 
 [functions.send-pick-session-reminders]
 verify_jwt = false
+
+[functions.send-audit-offer]
+verify_jwt = false
+
+[functions.send-audit-confirmation]
+verify_jwt = false

@@ -1,11 +1,13 @@
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { CheckCircle2, MessageCircle } from "lucide-react";
 import { SEOHead } from "@/components/SEOHead";
 import { AUDIT2027_WHATSAPP } from "@/lib/audit2027";
 
 export default function Audit2027ThankYou() {
   const { state } = useLocation();
-  const submitted = state?.auditSubmitted === true;
+  const [searchParams] = useSearchParams();
+  // "done=1" is the link in the confirmation email; it carries no personal details.
+  const submitted = state?.auditSubmitted === true || searchParams.get("done") === "1";
   const whatsappUrl = typeof state?.whatsappUrl === "string" && state.whatsappUrl.startsWith(`https://wa.me/${AUDIT2027_WHATSAPP}?text=`)
     ? state.whatsappUrl : `https://wa.me/${AUDIT2027_WHATSAPP}`;
 

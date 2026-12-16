@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import { strict as assert } from "node:assert";
-import { AUDIT_STEPS, validateAuditStep, auditApplicationSchema, buildAuditSubmissionRow, buildAuditWhatsAppUrl } from "./audit2027";
+import { decodeAuditEmailParam, AUDIT_STEPS, validateAuditStep, auditApplicationSchema, buildAuditSubmissionRow, buildAuditWhatsAppUrl } from "./audit2027";
 
 const valid = {
   name: " Sara Ahmadi ",
@@ -81,4 +81,12 @@ test("the main session question is optional and included only when supplied", ()
     assert.equal(decodeURIComponent(buildAuditWhatsAppUrl(input)).includes("❓"), false);
   }
   assert.equal(auditApplicationSchema.safeParse({ ...valid, mainQuestion: "x".repeat(601) }).success, false);
+});
+
+test("the offer email link pre-fills the applicant's email and ignores anything else", () => {
+  assert.equal(decodeAuditEmailParam("c2FyYStiaXpAZXhhbXBsZS5jb20"), "sara+biz@example.com");
+  assert.equal(decodeAuditEmailParam(btoa(" Sara@Example.com ")), "sara@example.com");
+  assert.equal(decodeAuditEmailParam(btoa("not an email")), "");
+  assert.equal(decodeAuditEmailParam("%%%"), "");
+  assert.equal(decodeAuditEmailParam(null), "");
 });

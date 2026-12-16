@@ -49,3 +49,6 @@
 
 - [x] Change Audit 2027 to a seven-step popup with validation and back navigation; desktop/mobile flow and mocked final saving/WhatsApp handoff verified.
 - [x] Add multi-select bottlenecks, an optional main question, and a thank-you page after the WhatsApp handoff; six rules tests and desktop/mobile mocked saving, WhatsApp, refresh and blocked-popup fallback checks passed. Independent review found no issues.
+
+- [x] Audit 2027: ready-to-send offer panel in Lead Center (campaign + round, skipping Customer Acquisition buyers and linked emails), pre-filled email from the offer link, and a confirmation email after applying.
+- [ ] Verify the Audit 2027 send panel counts and a test email while signed in as admin — blocked by unavailable signed-in preview access.
