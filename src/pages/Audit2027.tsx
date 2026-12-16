@@ -109,7 +109,7 @@ export default function Audit2027() {
             <span className="text-orange-600">بیزینس شما برای ۲۰۲۷</span>
           </h1>
           <p className="mt-3 text-[15px] leading-8 text-neutral-700">
-            یک جلسه خصوصی با علی لطفی. با هم دقیق می‌بینیم مشتری‌های شما از کجا میان و بیزینس کجا داره مشتری از دست میده.
+            برای رشد بیزینستون در ۲۰۲۷ چه هدفی دارید؟ چی جلوی رسیدن به اون هدف رو گرفته؟ تو این جلسه رایگان با علی لطفی، گلوگاه اصلی بیزینستون رو بررسی می‌کنیم تا روشن بشه برای رشد پایدار، اول روی چی باید تمرکز کنید.
           </p>
           <div className="mt-4 grid grid-cols-3 gap-2 text-xs font-bold">
             <span className="flex flex-col items-center gap-1 rounded-xl bg-white p-2.5 shadow-ios"><Timer className="h-5 w-5 text-orange-600" />۳۰ دقیقه ۱-به-۱</span>
