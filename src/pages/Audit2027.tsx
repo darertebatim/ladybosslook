@@ -9,7 +9,6 @@ import {
   AUDIT_QUESTIONS,
   AUDIT_QUESTION_KEYS,
   AUDIT_STEPS,
-  AUDIT_BOTTLENECK_OPTIONS,
   AUDIT_MAIN_QUESTION,
   AUDIT2027_THANKYOU_PATH,
   AUDIT_EMAIL_PARAM,
@@ -223,18 +222,6 @@ export default function Audit2027() {
               </div>
             );
           })}
-
-          {currentFields.includes("bottleneck") && <fieldset className="space-y-2">
-            <legend className="text-sm font-bold leading-7">بزرگ‌ترین مانع رشد بیزینستون برای ۲۰۲۷ چیه؟</legend>
-            <p className="text-xs text-muted-foreground">می‌تونید چند گزینه انتخاب کنید.</p>
-            {AUDIT_BOTTLENECK_OPTIONS.map((option) => (
-              <label key={option.value} className="flex min-h-[48px] cursor-pointer items-center gap-3 rounded-xl bg-muted px-3 py-2 text-sm font-semibold text-foreground">
-                <input type="checkbox" checked={values.bottleneck?.includes(option.value) ?? false} onChange={(e) => set("bottleneck", e.target.checked ? [...(values.bottleneck ?? []), option.value] : (values.bottleneck ?? []).filter((v) => v !== option.value))} className="h-5 w-5 shrink-0 accent-primary" />
-                {option.fa}
-              </label>
-            ))}
-            {errors.bottleneck && <p role="alert" className="text-xs font-semibold text-destructive">{errors.bottleneck}</p>}
-          </fieldset>}
 
           {currentFields.includes("mainQuestion") && <TextField id="mainQuestion" label={`${AUDIT_MAIN_QUESTION} (اختیاری)`} en="" hint="اگر سؤال مشخصی دارید، اینجا بنویسید. می‌تونید خالی بگذارید." error={errors.mainQuestion}>
             <textarea id="audit-mainQuestion" rows={3} maxLength={600} value={values.mainQuestion ?? ""} onChange={(e) => set("mainQuestion", e.target.value)} className={`${inputClass} py-3 leading-7`} />

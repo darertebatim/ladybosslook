@@ -65,7 +65,18 @@ test("every stage question must be answered with one of its options", () => {
     assert.equal(auditApplicationSchema.safeParse({ ...valid, [key]: "something_else" }).success, false);
   }
   assert.equal(auditApplicationSchema.safeParse({ ...valid, email: "invalid" }).success, false);
-  assert.equal(auditApplicationSchema.safeParse({ ...valid, bottleneck: [] }).success, false);
+  assert.equal(auditApplicationSchema.safeParse({ ...valid, bottleneck: [] }).success, true);
+});
+
+test("the final step asks only the optional question and permits submission without bottlenecks", () => {
+  assert.deepEqual(AUDIT_STEPS[AUDIT_STEPS.length - 1], ["mainQuestion"]);
+  assert.deepEqual(validateAuditStep(AUDIT_STEPS.length - 1, {}), {});
+  const input = { ...valid, bottleneck: undefined, mainQuestion: "" };
+  assert.equal(auditApplicationSchema.safeParse(input).success, true);
+  assert.deepEqual(buildAuditSubmissionRow(input).meta.bottleneck_choices, []);
+  const message = new URL(buildAuditWhatsAppUrl(input)).searchParams.get("text") ?? "";
+  assert.equal(message.includes("🚧"), false);
+  assert.equal(message.includes("❓"), false);
 });
 
 test("multiple bottlenecks are accepted, deduplicated and unknown options are rejected", () => {

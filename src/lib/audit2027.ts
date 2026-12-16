@@ -107,7 +107,7 @@ export const auditApplicationSchema = z.object({
   team: choice("team"),
   revenue: choice("revenue"),
   acquisition: choice("acquisition"),
-  bottleneck: z.array(z.string().refine((v) => AUDIT_BOTTLENECK_OPTIONS.some((o) => o.value === v), "گزینه معتبر انتخاب کنید.")).min(1, "حداقل یک گزینه انتخاب کنید.").max(AUDIT_BOTTLENECK_OPTIONS.length).transform((values) => [...new Set(values)]),
+  bottleneck: z.array(z.string().refine((v) => AUDIT_BOTTLENECK_OPTIONS.some((o) => o.value === v), "گزینه معتبر انتخاب کنید.")).max(AUDIT_BOTTLENECK_OPTIONS.length).default([]).transform((values) => [...new Set(values)]),
   mainQuestion: z.string().trim().max(600, "حداکثر ۶۰۰ کاراکتر.").optional(),
 });
 
@@ -120,7 +120,7 @@ export const AUDIT_STEPS: (keyof AuditApplication)[][] = [
   ["team"],
   ["revenue"],
   ["acquisition"],
-  ["bottleneck", "mainQuestion"],
+  ["mainQuestion"],
 ];
 
 /** Validate only the visible step; no application is saved until final submission. */
@@ -180,7 +180,7 @@ export function buildAuditWhatsAppUrl(input: z.input<typeof auditApplicationSche
       `📊 فروش سالانه: ${auditOptionLabel("revenue", a.revenue, "fa")}`,
       `🎯 ورودی مشتری: ${auditOptionLabel("acquisition", a.acquisition, "fa")}`,
     ].join("\n"),
-    `🚧 موانع رشد برای ۲۰۲۷:\n${auditBottleneckLabels(a.bottleneck)}`,
+    ...(a.bottleneck.length ? [`🚧 موانع رشد برای ۲۰۲۷:\n${auditBottleneckLabels(a.bottleneck)}`] : []),
     ...(a.mainQuestion ? [`❓ سؤال اصلی من برای جلسه:\n${a.mainQuestion}`] : []),
     "ممنون میشم اگر انتخاب شدم، زمان جلسه رو هماهنگ کنیم 🌺",
   ].join("\n\n");
