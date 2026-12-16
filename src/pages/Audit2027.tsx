@@ -114,7 +114,7 @@ export default function Audit2027() {
           <div className="mt-4 grid grid-cols-3 gap-2 text-xs font-bold">
             <span className="flex flex-col items-center gap-1 rounded-xl bg-white p-2.5 shadow-ios"><Timer className="h-5 w-5 text-orange-600" />۳۰ دقیقه ۱-به-۱</span>
             <span className="flex flex-col items-center gap-1 rounded-xl bg-white p-2.5 shadow-ios"><ShieldCheck className="h-5 w-5 text-orange-600" />کاملاً رایگان</span>
-            <span className="flex flex-col items-center gap-1 rounded-xl bg-white p-2.5 shadow-ios"><Users className="h-5 w-5 text-orange-600" />فقط ۸ بیزینس</span>
+            <span className="flex flex-col items-center gap-1 rounded-xl bg-white p-2.5 shadow-ios"><Users className="h-5 w-5 text-orange-600" />۸ بیزینس این هفته</span>
           </div>
         </header>
 
@@ -215,7 +215,7 @@ export default function Audit2027() {
           </button>
           </div>
           <p className="text-center text-xs leading-6 text-neutral-600">
-            همه درخواست‌ها رو شخصاً بررسی می‌کنم. با ۸ بیزینسی که انتخاب میشن، زمان جلسه رو در واتس‌اپ هماهنگ می‌کنیم.
+            همه درخواست‌ها رو شخصاً بررسی می‌کنم. این هفته برای ۸ بیزینس ظرفیت مشاوره رایگان داریم. با بیزینس‌هایی که انتخاب میشن، زمان جلسه رو در واتس‌اپ هماهنگ می‌کنیم.
           </p>
         </form>
           </DialogContent>
