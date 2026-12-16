@@ -109,8 +109,11 @@ export default function Audit2027() {
             <span className="text-orange-600">بیزینس شما برای ۲۰۲۷</span>
           </h1>
           <p className="mt-3 text-[15px] leading-8 text-neutral-700">
-            برای رشد بیزینستون در ۲۰۲۷ چه هدفی دارید؟ چی جلوی رسیدن به اون هدف رو گرفته؟ تو این جلسه رایگان با علی لطفی، گلوگاه اصلی بیزینستون رو بررسی می‌کنیم تا روشن بشه برای رشد پایدار، اول روی چی باید تمرکز کنید.
+            برای <strong>رشد بیزینستون در ۲۰۲۷</strong> چه هدفی دارید؟ چی جلوی رسیدن به اون هدف رو گرفته؟ تو این <strong className="underline decoration-2 underline-offset-4">جلسه رایگان با علی لطفی</strong>، <strong className="underline decoration-2 underline-offset-4">گلوگاه اصلی بیزینستون</strong> رو بررسی می‌کنیم تا روشن بشه برای <strong>رشد پایدار</strong>، اول روی چی باید تمرکز کنید.
           </p>
+          <button type="button" onClick={openForm} className="mt-4 min-h-[56px] w-full rounded-xl bg-primary px-3 text-base font-bold text-primary-foreground shadow-ios active:scale-[0.98]">
+            ثبت درخواست مشاوره رایگان
+          </button>
           <div className="mt-4 grid grid-cols-3 gap-2 text-xs font-bold">
             <span className="flex flex-col items-center gap-1 rounded-xl bg-white p-2.5 shadow-ios"><Timer className="h-5 w-5 text-orange-600" />۳۰ دقیقه ۱-به-۱</span>
             <span className="flex flex-col items-center gap-1 rounded-xl bg-white p-2.5 shadow-ios"><ShieldCheck className="h-5 w-5 text-orange-600" />کاملاً رایگان</span>
@@ -136,7 +139,7 @@ export default function Audit2027() {
         </section>
 
         <div className="space-y-2 text-center">
-          <button type="button" onClick={openForm} className="min-h-[56px] w-full rounded-xl bg-orange-600 text-base font-bold text-white shadow-ios active:scale-[0.98]">
+          <button type="button" onClick={openForm} className="min-h-[56px] w-full rounded-xl bg-primary text-base font-bold text-primary-foreground shadow-ios active:scale-[0.98]">
             ثبت درخواست مشاوره رایگان
           </button>
           <p className="text-xs leading-6 text-neutral-600">چند سؤال کوتاه، کمتر از ۲ دقیقه. ثبت درخواست به معنی رزرو قطعی جلسه نیست.</p>
@@ -215,7 +218,7 @@ export default function Audit2027() {
           </button>
           </div>
           <p className="text-center text-xs leading-6 text-neutral-600">
-            همه درخواست‌ها رو شخصاً بررسی می‌کنم. این هفته برای ۸ بیزینس ظرفیت مشاوره رایگان داریم. با بیزینس‌هایی که انتخاب میشن، زمان جلسه رو در واتس‌اپ هماهنگ می‌کنیم.
+            همه درخواست‌ها رو شخصاً بررسی می‌کنم. <strong className="underline decoration-2 underline-offset-4">این هفته برای ۸ بیزینس ظرفیت مشاوره رایگان داریم.</strong> با بیزینس‌هایی که انتخاب میشن، زمان جلسه رو در واتس‌اپ هماهنگ می‌کنیم.
           </p>
         </form>
           </DialogContent>
