@@ -2,6 +2,16 @@
 
 export const norm = (e: unknown) => String(e ?? "").trim().toLowerCase();
 
+const RESERVED_DOMAINS = new Set(["example.com", "example.net", "example.org"]);
+
+/** Resend rejects placeholder domains, and one bad address can reject a whole batch. */
+export function isSendableEmail(value: unknown): boolean {
+  const email = norm(value);
+  if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return false;
+  const domain = email.slice(email.lastIndexOf("@") + 1);
+  return !RESERVED_DOMAINS.has(domain) && !/(?:^|\.)(?:invalid|test|localhost)$/.test(domain);
+}
+
 export interface OrderRow { email: string | null; user_id: string | null }
 export interface ProfileRow { id: string; email: string | null }
 export interface AliasRow { primary_user_id: string | null; email: string | null }
@@ -32,6 +42,7 @@ export function buyerEmails(
 
 export interface AudienceCounts {
   total: number;
+  invalid: number;
   buyers: number;
   applied: number;
   unsubscribed: number;
@@ -44,11 +55,12 @@ export function selectRecipients(
   candidates: string[],
   skip: { buyers: Set<string>; applied: Set<string>; unsubscribed: Set<string>; sent: Set<string> },
 ): { recipients: string[]; counts: AudienceCounts } {
-  const unique = [...new Set(candidates.map(norm).filter((e) => e.includes("@")))];
-  const counts: AudienceCounts = { total: unique.length, buyers: 0, applied: 0, unsubscribed: 0, already_sent: 0, recipients: 0 };
+  const unique = [...new Set(candidates.map(norm).filter(Boolean))];
+  const counts: AudienceCounts = { total: unique.length, invalid: 0, buyers: 0, applied: 0, unsubscribed: 0, already_sent: 0, recipients: 0 };
   const recipients: string[] = [];
   for (const e of unique) {
-    if (skip.buyers.has(e)) counts.buyers++;
+    if (!isSendableEmail(e)) counts.invalid++;
+    else if (skip.buyers.has(e)) counts.buyers++;
     else if (skip.applied.has(e)) counts.applied++;
     else if (skip.unsubscribed.has(e)) counts.unsubscribed++;
     else if (skip.sent.has(e)) counts.already_sent++;

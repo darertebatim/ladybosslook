@@ -10,7 +10,7 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 import { z } from "npm:zod@3.23.8";
 import { buildUnsubUrl, unsubHeaders, appendUnsubFooter, fetchUnsubscribed } from "../_shared/unsubscribe.ts";
 import { isInternalOrAdmin, deny } from "../_shared/caller-auth.ts";
-import { buyerEmails, norm, offerLink, selectRecipients } from "./audience.ts";
+import { buyerEmails, isSendableEmail, norm, offerLink, selectRecipients } from "./audience.ts";
 import { buildOfferHtml, SUBJECT } from "./email.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
@@ -115,12 +115,12 @@ Deno.serve(async (req) => {
     const signups = await paged((f) => supabase.from("form_submissions").select("email, round_id")
       .in("source", sources).order("id").range(f, f + 999));
     const candidates = signups.filter((r) => !round_id || r.round_id === round_id).map((r) => r.email);
-    const unique = [...new Set(candidates.map(norm).filter((e) => e.includes("@")))];
+    const unique = [...new Set(candidates.map(norm).filter(Boolean))];
 
     const [buyers, applied, unsubscribed, sentRows] = await Promise.all([
       collectBuyers(),
       paged((f) => supabase.from("form_submissions").select("email").eq("source", APPLICATION_SOURCE).order("id").range(f, f + 999)),
-      fetchUnsubscribed(supabase, unique),
+      fetchUnsubscribed(supabase, unique.filter(isSendableEmail)),
       resend ? Promise.resolve([]) : paged((f) => supabase.from("email_delivery_events").select("recipient")
         .eq("tags->>campaign", CAMPAIGN).in("event_type", ["queued", "sent", "delivered"]).order("id").range(f, f + 999)),
     ]);

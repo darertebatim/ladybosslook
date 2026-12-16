@@ -21,6 +21,7 @@ const CAMPAIGNS = LEAD_CAMPAIGNS.filter((c) => !NOT_INVITED.includes(c.key));
 
 interface Preview {
   total: number;
+  invalid: number;
   buyers: number;
   applied: number;
   unsubscribed: number;
@@ -74,6 +75,7 @@ export function AuditOfferSender() {
   const p = preview.data;
   const stats: [string, number | undefined][] = [
     ['Signed up', p?.total],
+    ['Invalid or placeholder email (skipped)', p?.invalid],
     ['Customer Acquisition buyers (skipped)', p?.buyers],
     ['Already applied (skipped)', p?.applied],
     ['Unsubscribed (skipped)', p?.unsubscribed],
