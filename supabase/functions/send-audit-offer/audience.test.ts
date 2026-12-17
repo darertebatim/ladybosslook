@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { buyerEmails, isSendableEmail, offerLink, selectRecipients } from './audience.ts';
+import { buyerEmails, greetingName, isSendableEmail, offerLink, selectRecipients } from './audience.ts';
 
 test('a Customer Acquisition buyer is skipped under every email linked to their account', () => {
   const buyers = buyerEmails(
@@ -56,4 +56,13 @@ test('the offer link carries the recipient email in a form the landing page can 
   const b64 = url.searchParams.get('e')!.replace(/-/g, '+').replace(/_/g, '/');
   assert.equal(atob(b64), 'sara+biz@example.com');
   assert.equal(url.href.includes('@'), false);
+});
+
+test('the greeting uses a first name only when the saved name is safe to print', () => {
+  assert.equal(greetingName('  Monire Karami '), 'Monire');
+  assert.equal(greetingName('مریم'), 'مریم');
+  assert.equal(greetingName('a@b.com'), '');
+  assert.equal(greetingName('<b>Sara</b>'), '');
+  assert.equal(greetingName('6265028538'), '');
+  assert.equal(greetingName(null), '');
 });

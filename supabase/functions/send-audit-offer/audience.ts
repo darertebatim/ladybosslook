@@ -76,3 +76,10 @@ export function offerLink(email: string): string {
   const b64 = btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
   return `https://ladybosslook.com/l/audit2027?e=${b64}`;
 }
+
+/** First name for the greeting, or "" when the saved name is not safe to print as one. */
+export function greetingName(value: unknown): string {
+  const first = String(value ?? "").trim().split(/\s+/)[0] ?? "";
+  if (first.length < 2 || first.length > 20 || /[0-9@/\\<>&"'.:_]/.test(first)) return "";
+  return first;
+}

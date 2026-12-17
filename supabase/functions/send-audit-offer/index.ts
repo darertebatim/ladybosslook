@@ -2,6 +2,10 @@
 // Skips Customer Acquisition buyers (with every linked email), people who already applied,
 // unsubscribed addresses and, unless `resend` is set, anyone who already got this email.
 //
+// Every request may carry `version` ("v1" long first email, "v2" short webinar follow-up). Each
+// version is tagged, de-duplicated and measured on its own; `skip_other_versions` also leaves
+// out people who already got a different version.
+//
 // POST { sources, round_id?, dry_run: true }  -> counts + rounds, nothing sent
 // POST { sources, test_email }                -> one test copy
 // POST { sources, round_id?, resend? }        -> real send
@@ -10,14 +14,13 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2.39.3";
 import { z } from "npm:zod@3.23.8";
 import { buildUnsubUrl, unsubHeaders, appendUnsubFooter, fetchUnsubscribed } from "../_shared/unsubscribe.ts";
 import { isInternalOrAdmin, deny } from "../_shared/caller-auth.ts";
-import { buyerEmails, isSendableEmail, norm, offerLink, selectRecipients } from "./audience.ts";
-import { buildOfferHtml, SUBJECT } from "./email.ts";
+import { buyerEmails, greetingName, isSendableEmail, norm, offerLink, selectRecipients } from "./audience.ts";
+import { OFFER_VERSIONS, type OfferVersion } from "./email.ts";
 
 const RESEND_API_KEY = Deno.env.get("RESEND_API_KEY");
 const supabase = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!);
 
 const FROM = "Ali Lotfi <ali@ladybosslook.com>";
-const CAMPAIGN = "audit2027_offer";
 const APPLICATION_SOURCE = "audit2027_application";
 const BUYER_PROGRAM = "casigads";
 const BUYER_ORDER_STATUSES = ["completed", "paid", "partially_refunded"];
@@ -27,6 +30,9 @@ const BodySchema = z.object({
   round_id: z.string().uuid().nullish(),
   dry_run: z.boolean().optional(),
   resend: z.boolean().optional(),
+  // Defaults to the first email so an older open page keeps sending what it shows.
+  version: z.enum(["v1", "v2"]).default("v1"),
+  skip_other_versions: z.boolean().optional(),
   test_email: z.string().trim().toLowerCase().email().max(254).optional(),
 });
 
@@ -86,12 +92,13 @@ async function sendBatch(payload: any[]): Promise<(string | null)[] | null> {
   return null;
 }
 
-async function message(email: string, isTest: boolean) {
+async function message(email: string, isTest: boolean, version: OfferVersion, name = "") {
   const unsub = await buildUnsubUrl(email);
+  const v = OFFER_VERSIONS[version];
   return {
-    from: FROM, to: [email], subject: SUBJECT, reply_to: "support@ladybosslook.com",
-    html: appendUnsubFooter(buildOfferHtml(offerLink(email)), unsub), headers: unsubHeaders(unsub),
-    tags: [{ name: "campaign", value: isTest ? `${CAMPAIGN}_test` : CAMPAIGN }],
+    from: FROM, to: [email], subject: v.subject, reply_to: "support@ladybosslook.com",
+    html: appendUnsubFooter(v.build(offerLink(email), name), unsub), headers: unsubHeaders(unsub),
+    tags: [{ name: "campaign", value: isTest ? `${v.campaign}_test` : v.campaign }],
   };
 }
 
@@ -104,31 +111,39 @@ Deno.serve(async (req) => {
     if (!(await isInternalOrAdmin(req))) return deny(corsHeaders);
     const parsed = BodySchema.safeParse(await req.json().catch(() => null));
     if (!parsed.success) return json({ error: parsed.error.flatten().fieldErrors }, 400);
-    const { sources, round_id, dry_run, resend, test_email } = parsed.data;
+    const { sources, round_id, dry_run, resend, test_email, version, skip_other_versions } = parsed.data;
+    const CAMPAIGN = OFFER_VERSIONS[version].campaign;
+    const SUBJECT = OFFER_VERSIONS[version].subject;
+    // With `skip_other_versions`, a person who got any version counts as already emailed.
+    const sentCampaigns = skip_other_versions ? Object.values(OFFER_VERSIONS).map((v) => v.campaign) : [CAMPAIGN];
     if (!dry_run && !RESEND_API_KEY) throw new Error("RESEND_API_KEY missing");
 
     if (test_email) {
-      const ids = await sendBatch([await message(test_email, true)]);
+      const ids = await sendBatch([await message(test_email, true, version)]);
       return json({ test: true, sent: ids ? 1 : 0, failed: ids ? 0 : 1 });
     }
 
-    const signups = await paged((f) => supabase.from("form_submissions").select("email, round_id")
+    const signups = await paged((f) => supabase.from("form_submissions").select("email, round_id, name")
       .in("source", sources).order("id").range(f, f + 999));
     const candidates = signups.filter((r) => !round_id || r.round_id === round_id).map((r) => r.email);
     const unique = [...new Set(candidates.map(norm).filter(Boolean))];
+    // Greeting name: any of the person's sign-ups that carries a usable one.
+    const names = new Map<string, string>();
+    for (const r of signups) { const n = greetingName(r.name); if (n) names.set(norm(r.email), n); }
 
     const [buyers, applied, unsubscribed, sentRows] = await Promise.all([
       collectBuyers(),
       paged((f) => supabase.from("form_submissions").select("email").eq("source", APPLICATION_SOURCE).order("id").range(f, f + 999)),
       fetchUnsubscribed(supabase, unique.filter(isSendableEmail)),
-      resend ? Promise.resolve([]) : paged((f) => supabase.from("email_delivery_events").select("recipient")
-        .eq("tags->>campaign", CAMPAIGN).in("event_type", ["queued", "sent", "delivered"]).order("id").range(f, f + 999)),
+      paged((f) => supabase.from("email_delivery_events").select("recipient, tags")
+        .in("tags->>campaign", sentCampaigns).in("event_type", ["queued", "sent", "delivered"]).order("id").range(f, f + 999)),
     ]);
     const { recipients, counts } = selectRecipients(unique, {
       buyers,
       applied: new Set(applied.map((r) => norm(r.email))),
       unsubscribed,
-      sent: new Set(sentRows.map((r: any) => norm(r.recipient))),
+      // `resend` re-sends this version only; it never overrides the other-version skip.
+      sent: new Set(sentRows.filter((r: any) => !(resend && r.tags?.campaign === CAMPAIGN)).map((r: any) => norm(r.recipient))),
     });
 
     if (dry_run) {
@@ -160,7 +175,7 @@ Deno.serve(async (req) => {
       if (claimError) throw claimError;
       const claimed = (claimedRows || []).map((r: any) => norm(r.recipient));
       if (!claimed.length) continue;
-      const ids = await sendBatch(await Promise.all(claimed.map((e) => message(e, false))));
+      const ids = await sendBatch(await Promise.all(claimed.map((e) => message(e, false, version, names.get(e) || ""))));
       if (!ids) {
         failed += claimed.length;
         // Release the claims so these people can be retried.

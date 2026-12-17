@@ -6,24 +6,32 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { AUDIT2027_SOURCE } from '@/lib/audit2027';
 import {
-  summarizeAuditEmailStats,
+  AUDIT_OFFER_VERSIONS,
+  summarizeAuditEmailStatsByVersion,
   type AuditApplicationEvent,
   type AuditEmailEvent,
+  type AuditEmailStats as Stats,
 } from '@/lib/auditEmailStats';
 
-const CAMPAIGN = 'audit2027_offer';
+const CAMPAIGNS = AUDIT_OFFER_VERSIONS.map((version) => version.campaign);
 
 async function fetchEvents(): Promise<AuditEmailEvent[]> {
   const all: AuditEmailEvent[] = [];
   for (let page = 0; page < 30; page++) {
     const { data, error } = await supabase
       .from('email_delivery_events')
-      .select('event_type, recipient, occurred_at')
-      .eq('tags->>campaign', CAMPAIGN)
+      .select('event_type, recipient, occurred_at, tags')
+      .in('tags->>campaign', CAMPAIGNS)
       .order('occurred_at', { ascending: false })
+      .order('id')
       .range(page * 1000, page * 1000 + 999);
     if (error) throw error;
-    all.push(...((data || []) as AuditEmailEvent[]));
+    all.push(...(data || []).map((row) => ({
+      event_type: row.event_type,
+      recipient: row.recipient,
+      occurred_at: row.occurred_at,
+      campaign: (row.tags as { campaign?: string } | null)?.campaign ?? null,
+    })));
     if (!data || data.length < 1000) break;
   }
   return all;
@@ -47,24 +55,24 @@ async function fetchApplications(): Promise<AuditApplicationEvent[]> {
 
 const rate = (value: number, total: number) => total ? `${Math.round((value / total) * 100)}%` : '—';
 
-/** All-time conversion funnel for the offer sent from this Lead Center tab. */
+const cards = (data: Stats | undefined) => [
+  { key: 'sent', label: 'Sent', value: data?.sent ?? 0, note: 'Accepted by Resend' },
+  { key: 'delivered', label: 'Delivered', value: data?.delivered ?? 0, note: `${rate(data?.delivered ?? 0, data?.sent ?? 0)} of sent` },
+  { key: 'opened', label: 'Opened', value: data?.opened ?? 0, note: `${rate(data?.opened ?? 0, data?.delivered ?? 0)} of delivered` },
+  { key: 'clicked', label: 'Clicked', value: data?.clicked ?? 0, note: `${rate(data?.clicked ?? 0, data?.delivered ?? 0)} of delivered · ${rate(data?.clicked ?? 0, data?.opened ?? 0)} of opened` },
+  { key: 'applications', label: 'Filled up', value: data?.applications ?? 0, note: `${rate(data?.applications ?? 0, data?.sent ?? 0)} of sent` },
+];
+
+/** All-time conversion funnel per offer email version sent from this Lead Center tab. */
 export function AuditEmailStats() {
   const { data, isLoading, isError, error, refetch, isFetching } = useQuery({
     queryKey: ['audit-offer-email-stats'],
     queryFn: async () => {
       const [events, applications] = await Promise.all([fetchEvents(), fetchApplications()]);
-      return summarizeAuditEmailStats(events, applications);
+      return summarizeAuditEmailStatsByVersion(events, applications);
     },
     staleTime: 0,
   });
-
-  const stats = [
-    { key: 'sent', label: 'Sent', value: data?.sent ?? 0, note: 'Accepted by Resend' },
-    { key: 'delivered', label: 'Delivered', value: data?.delivered ?? 0, note: `${rate(data?.delivered ?? 0, data?.sent ?? 0)} of sent` },
-    { key: 'opened', label: 'Opened', value: data?.opened ?? 0, note: `${rate(data?.opened ?? 0, data?.delivered ?? 0)} of delivered` },
-    { key: 'clicked', label: 'Clicked', value: data?.clicked ?? 0, note: `${rate(data?.clicked ?? 0, data?.delivered ?? 0)} of delivered` },
-    { key: 'applications', label: 'Filled up', value: data?.applications ?? 0, note: `${rate(data?.applications ?? 0, data?.sent ?? 0)} of sent` },
-  ];
 
   return (
     <Card>
@@ -74,7 +82,7 @@ export function AuditEmailStats() {
             Audit 2027 email stats <Badge variant="secondary">All time</Badge>
           </CardTitle>
           <p className="mt-1 text-sm text-muted-foreground">
-            Unique recipients. Filled up counts applications submitted after receiving this offer.
+            Unique recipients, one row per email version. Filled up counts applications submitted after receiving that version; someone who got both counts for the last one before applying.
           </p>
         </div>
         <Button variant="outline" size="sm" onClick={() => refetch()} disabled={isFetching}>
@@ -89,15 +97,22 @@ export function AuditEmailStats() {
         ) : isError ? (
           <p className="text-sm text-destructive">Could not load email stats. {(error as Error)?.message}</p>
         ) : (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-            {stats.map((stat) => (
-              <div key={stat.key} className="rounded-lg border p-3">
-                <p className="text-xs text-muted-foreground">{stat.label}</p>
-                <p className="text-2xl font-bold tabular-nums" data-testid={`audit-email-stat-${stat.key}`}>
-                  {stat.value}
-                </p>
-                <p className="mt-1 text-xs text-muted-foreground">{stat.note}</p>
-              </div>
+          <div className="space-y-5">
+            {AUDIT_OFFER_VERSIONS.map((version) => (
+              <section key={version.key} aria-label={version.label} className="space-y-2">
+                <h3 className="text-sm font-semibold">{version.label}</h3>
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+                  {cards(data?.[version.key]).map((stat) => (
+                    <div key={stat.key} className="rounded-lg border p-3">
+                      <p className="text-xs text-muted-foreground">{stat.label}</p>
+                      <p className="text-2xl font-bold tabular-nums" data-testid={`audit-email-stat-${version.key}-${stat.key}`}>
+                        {stat.value}
+                      </p>
+                      <p className="mt-1 text-xs text-muted-foreground">{stat.note}</p>
+                    </div>
+                  ))}
+                </div>
+              </section>
             ))}
           </div>
         )}

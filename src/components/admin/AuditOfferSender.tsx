@@ -14,6 +14,7 @@ import {
   AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
 import { LEAD_CAMPAIGNS } from '@/lib/leadCampaigns';
+import { AUDIT_OFFER_VERSIONS, type AuditOfferVersionKey } from '@/lib/auditEmailStats';
 
 /** Business campaigns whose sign-ups can be invited; the offer is not for Razie's non-business audiences. */
 const NOT_INVITED = ['audit2027', 'powerfree', 'assertive'];
@@ -43,14 +44,17 @@ export function AuditOfferSender() {
   const [campaignKey, setCampaignKey] = useState('');
   const [roundId, setRoundId] = useState('all');
   const [resend, setResend] = useState(false);
+  const [version, setVersion] = useState<AuditOfferVersionKey>('v2');
+  const [skipOthers, setSkipOthers] = useState(false);
   const [testEmail, setTestEmail] = useState('');
 
   const campaign = CAMPAIGNS.find((c) => c.key === campaignKey);
   const sources = campaign ? [campaign.regSource, ...campaign.extraSources] : [];
-  const target = { sources, round_id: roundId === 'all' ? null : roundId, resend };
+  const target = { sources, round_id: roundId === 'all' ? null : roundId, resend, version, skip_other_versions: skipOthers };
+  const versionLabel = AUDIT_OFFER_VERSIONS.find((v) => v.key === version)?.label;
 
   const preview = useQuery({
-    queryKey: ['audit-offer-preview', campaignKey, roundId, resend],
+    queryKey: ['audit-offer-preview', campaignKey, roundId, resend, version, skipOthers],
     enabled: !!campaign,
     staleTime: 0,
     queryFn: () => call({ ...target, dry_run: true }) as Promise<Preview>,
@@ -70,7 +74,7 @@ export function AuditOfferSender() {
   });
 
   const test = useMutation({
-    mutationFn: () => call({ sources: sources.length ? sources : ['audit2027_application'], test_email: testEmail.trim() }),
+    mutationFn: () => call({ sources: sources.length ? sources : ['audit2027_application'], test_email: testEmail.trim(), version }),
     onSuccess: (r) => (r.sent ? toast.success(`Test sent to ${testEmail.trim()}`) : toast.error('Test could not be sent')),
     onError: (e: Error) => toast.error(e.message || 'Test could not be sent'),
   });
@@ -82,7 +86,7 @@ export function AuditOfferSender() {
     ['Customer Acquisition buyers (skipped)', p?.buyers],
     ['Already applied (skipped)', p?.applied],
     ['Unsubscribed (skipped)', p?.unsubscribed],
-    ['Already got this email (skipped)', p?.already_sent],
+    [skipOthers ? 'Already got this or another version (skipped)' : 'Already got this version (skipped)', p?.already_sent],
   ];
 
   return (
@@ -91,6 +95,16 @@ export function AuditOfferSender() {
         <CardTitle>Send the Audit 2027 offer email</CardTitle>
       </CardHeader>
       <CardContent className="space-y-5">
+        <div className="space-y-1.5">
+          <Label htmlFor="audit-offer-version">Email version</Label>
+          <Select value={version} onValueChange={(v) => setVersion(v as AuditOfferVersionKey)}>
+            <SelectTrigger id="audit-offer-version" className="sm:w-96"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              {AUDIT_OFFER_VERSIONS.map((v) => <SelectItem key={v.key} value={v.key}>{v.label}</SelectItem>)}
+            </SelectContent>
+          </Select>
+        </div>
+
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5">
             <Label htmlFor="audit-offer-campaign">Campaign</Label>
@@ -119,7 +133,11 @@ export function AuditOfferSender() {
 
         <div className="flex items-center gap-2">
           <Checkbox id="audit-offer-resend" checked={resend} onCheckedChange={(v) => setResend(v === true)} />
-          <Label htmlFor="audit-offer-resend" className="font-normal">Also send to people who already got this email</Label>
+          <Label htmlFor="audit-offer-resend" className="font-normal">Also send to people who already got this version</Label>
+        </div>
+        <div className="flex items-center gap-2">
+          <Checkbox id="audit-offer-skip-others" checked={skipOthers} onCheckedChange={(v) => setSkipOthers(v === true)} />
+          <Label htmlFor="audit-offer-skip-others" className="font-normal">Skip people who already got another version</Label>
         </div>
 
         {!campaign ? (
@@ -162,7 +180,7 @@ export function AuditOfferSender() {
               <AlertDialogHeader>
                 <AlertDialogTitle>Send the offer to {p?.recipients ?? 0} people?</AlertDialogTitle>
                 <AlertDialogDescription>
-                  {campaign?.label}, {roundId === 'all' ? 'all rounds' : 'the selected round'}. Each person gets a link with their email already filled in. This cannot be undone.
+                  {versionLabel}. {campaign?.label}, {roundId === 'all' ? 'all rounds' : 'the selected round'}. Each person gets a link with their email already filled in. This cannot be undone.
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>

@@ -2,7 +2,16 @@ export interface AuditEmailEvent {
   event_type: string;
   recipient: string | null;
   occurred_at: string;
+  /** Campaign tag of the email version this event belongs to. */
+  campaign?: string | null;
 }
+
+/** Offer email versions; each is sent under its own campaign tag (see send-audit-offer/email.ts). */
+export const AUDIT_OFFER_VERSIONS = [
+  { key: 'v2', campaign: 'audit2027_offer_v2', label: 'Version 2 · short webinar follow-up' },
+  { key: 'v1', campaign: 'audit2027_offer', label: 'Version 1 · long first email' },
+] as const;
+export type AuditOfferVersionKey = (typeof AUDIT_OFFER_VERSIONS)[number]['key'];
 
 export interface AuditApplicationEvent {
   email: string | null;
@@ -60,4 +69,50 @@ export function summarizeAuditEmailStats(
     clicked: clicked.size,
     applications: applied.size,
   };
+}
+
+/**
+ * The same funnel per email version. Someone who got several versions is counted as
+ * "filled up" only for the last version they received before applying.
+ */
+export function summarizeAuditEmailStatsByVersion(
+  events: AuditEmailEvent[],
+  applications: AuditApplicationEvent[],
+): Record<AuditOfferVersionKey, AuditEmailStats> {
+  const perVersion = AUDIT_OFFER_VERSIONS.map((version) => ({
+    key: version.key,
+    events: events.filter((event) => event.campaign === version.campaign),
+  }));
+  const firstSent = perVersion.map(({ events: own }) => {
+    const sentAt = new Map<string, number>();
+    for (const event of own) {
+      const who = emailKey(event.recipient);
+      const at = Date.parse(event.occurred_at);
+      if (!who || !Number.isFinite(at) || !SENT_EVENTS.has(event.event_type)) continue;
+      sentAt.set(who, Math.min(sentAt.get(who) ?? at, at));
+    }
+    return sentAt;
+  });
+
+  const credited = perVersion.map(() => [] as AuditApplicationEvent[]);
+  for (const application of applications) {
+    const who = emailKey(application.email);
+    const submittedAt = Date.parse(application.submitted_at);
+    let best = -1;
+    let bestAt = -Infinity;
+    firstSent.forEach((sentAt, index) => {
+      const at = sentAt.get(who);
+      if (at !== undefined && Number.isFinite(submittedAt) && at <= submittedAt && at > bestAt) {
+        best = index;
+        bestAt = at;
+      }
+    });
+    if (best >= 0) credited[best].push(application);
+  }
+
+  const result = {} as Record<AuditOfferVersionKey, AuditEmailStats>;
+  perVersion.forEach(({ key, events: own }, index) => {
+    result[key] = summarizeAuditEmailStats(own, credited[index]);
+  });
+  return result;
 }
