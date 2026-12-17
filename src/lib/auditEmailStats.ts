@@ -83,28 +83,35 @@ export function summarizeAuditEmailStatsByVersion(
     key: version.key,
     events: events.filter((event) => event.campaign === version.campaign),
   }));
-  const firstSent = perVersion.map(({ events: own }) => {
-    const sentAt = new Map<string, number>();
+  // Every time a version went out to a person (a re-send adds a time); when the sent webhook
+  // was missed, the first later event stands in for it.
+  const sendTimes = perVersion.map(({ events: own }) => {
+    const sent = new Map<string, number[]>();
+    const firstSeen = new Map<string, number>();
     for (const event of own) {
       const who = emailKey(event.recipient);
       const at = Date.parse(event.occurred_at);
       if (!who || !Number.isFinite(at) || !SENT_EVENTS.has(event.event_type)) continue;
-      sentAt.set(who, Math.min(sentAt.get(who) ?? at, at));
+      firstSeen.set(who, Math.min(firstSeen.get(who) ?? at, at));
+      if (event.event_type === 'sent') sent.set(who, [...(sent.get(who) ?? []), at]);
     }
-    return sentAt;
+    for (const [who, at] of firstSeen) if (!sent.has(who)) sent.set(who, [at]);
+    return sent;
   });
 
   const credited = perVersion.map(() => [] as AuditApplicationEvent[]);
   for (const application of applications) {
     const who = emailKey(application.email);
     const submittedAt = Date.parse(application.submitted_at);
+    if (!Number.isFinite(submittedAt)) continue;
     let best = -1;
     let bestAt = -Infinity;
-    firstSent.forEach((sentAt, index) => {
-      const at = sentAt.get(who);
-      if (at !== undefined && Number.isFinite(submittedAt) && at <= submittedAt && at > bestAt) {
-        best = index;
-        bestAt = at;
+    sendTimes.forEach((sent, index) => {
+      for (const at of sent.get(who) ?? []) {
+        if (at <= submittedAt && at > bestAt) {
+          best = index;
+          bestAt = at;
+        }
       }
     });
     if (best >= 0) credited[best].push(application);

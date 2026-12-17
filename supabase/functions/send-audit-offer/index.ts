@@ -173,7 +173,19 @@ Deno.serve(async (req) => {
         { onConflict: "resend_email_id,event_type", ignoreDuplicates: true },
       ).select("recipient");
       if (claimError) throw claimError;
-      const claimed = (claimedRows || []).map((r: any) => norm(r.recipient));
+      let claimed = (claimedRows || []).map((r: any) => norm(r.recipient));
+      if (skip_other_versions && claimed.length) {
+        // Another version's run may have taken these people since the count: give them back.
+        const others = sentCampaigns.filter((c) => c !== CAMPAIGN);
+        const { data: taken, error: takenError } = await supabase.from("email_delivery_events").select("recipient")
+          .in("tags->>campaign", others).in("event_type", ["queued", "sent", "delivered"]).in("recipient", claimed);
+        if (takenError) throw takenError;
+        const lost = new Set((taken || []).map((r: any) => norm(r.recipient)));
+        if (lost.size) {
+          await supabase.from("email_delivery_events").delete().eq("event_type", "queued").in("resend_email_id", [...lost].map(claimKey));
+          claimed = claimed.filter((e) => !lost.has(e));
+        }
+      }
       if (!claimed.length) continue;
       const ids = await sendBatch(await Promise.all(claimed.map((e) => message(e, false, version, names.get(e) || ""))));
       if (!ids) {

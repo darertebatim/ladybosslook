@@ -56,3 +56,13 @@ test('each email version has its own numbers, and an application counts for the 
   assert.deepEqual(stats.v1, { sent: 3, delivered: 0, opened: 1, clicked: 0, applications: 2 });
   assert.deepEqual(stats.v2, { sent: 2, delivered: 0, opened: 0, clicked: 1, applications: 1 });
 });
+
+test('after a version is sent again, a later application counts for that re-sent version', () => {
+  const stats = summarizeAuditEmailStatsByVersion([
+    { campaign: 'audit2027_offer', event_type: 'sent', recipient: 'p@example.com', occurred_at: '2026-12-16T10:00:00Z' },
+    { campaign: 'audit2027_offer_v2', event_type: 'sent', recipient: 'p@example.com', occurred_at: '2026-12-17T10:00:00Z' },
+    { campaign: 'audit2027_offer', event_type: 'sent', recipient: 'p@example.com', occurred_at: '2026-12-18T10:00:00Z' },
+  ], [{ email: 'p@example.com', submitted_at: '2026-12-19T10:00:00Z' }]);
+  assert.equal(stats.v1.applications, 1);
+  assert.equal(stats.v2.applications, 0);
+});
