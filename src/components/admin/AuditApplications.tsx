@@ -16,7 +16,7 @@ interface Row {
   email: string;
   name: string | null;
   submitted_at: string;
-  meta: (Partial<Record<AuditQuestionKey, string>> & { business?: string; bottleneck?: string; mainQuestion?: string }) | null;
+  meta: (Partial<Record<AuditQuestionKey, string>> & { business?: string; mainQuestion?: string }) | null;
 }
 
 /** Lead Center tab for /l/audit2027: one row per application, with the stage answers for picking who gets a session. */
@@ -45,14 +45,14 @@ export function AuditApplications() {
         if (filters[key] && r.meta?.[key] !== filters[key]) return false;
       }
       if (!q) return true;
-      return [r.email, r.name, r.meta?.business, r.meta?.bottleneck, r.meta?.mainQuestion].some((v) => (v || '').toLowerCase().includes(q));
+      return [r.email, r.name, r.meta?.business, r.meta?.mainQuestion].some((v) => (v || '').toLowerCase().includes(q));
     });
   }, [rows, search, filters]);
 
   const uniqueEmails = useMemo(() => new Set((rows || []).map((r) => r.email.toLowerCase())).size, [rows]);
 
   const exportCsv = () => {
-    const header = ['email', 'name', 'business', ...AUDIT_QUESTION_KEYS, 'bottleneck', 'main_question', 'submitted_at'].join(',') + '\n';
+    const header = ['email', 'name', 'business', ...AUDIT_QUESTION_KEYS, 'main_question', 'submitted_at'].join(',') + '\n';
     const body = filtered
       .map((r) =>
         [
@@ -60,7 +60,6 @@ export function AuditApplications() {
           r.name || '',
           r.meta?.business || '',
           ...AUDIT_QUESTION_KEYS.map((k) => auditOptionLabel(k, r.meta?.[k])),
-          r.meta?.bottleneck || '',
           r.meta?.mainQuestion || '',
           r.submitted_at,
         ]
@@ -95,7 +94,7 @@ export function AuditApplications() {
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="flex flex-wrap gap-2">
-          <Input placeholder="Search name, email, business, bottleneck…" value={search} onChange={(e) => setSearch(e.target.value)} className="max-w-xs" />
+          <Input placeholder="Search name, email, business, question…" value={search} onChange={(e) => setSearch(e.target.value)} className="max-w-xs" />
           {AUDIT_QUESTION_KEYS.map((key) => (
             <Select key={key} value={filters[key] ?? 'all'} onValueChange={(v) => setFilters((prev) => ({ ...prev, [key]: v === 'all' ? undefined : v }))}>
               <SelectTrigger className="w-[190px]" aria-label={AUDIT_QUESTIONS[key].en}>
@@ -128,7 +127,6 @@ export function AuditApplications() {
                   <TableHead>Team</TableHead>
                   <TableHead>Revenue</TableHead>
                   <TableHead>Clients from</TableHead>
-                  <TableHead className="min-w-[260px]">#1 bottleneck</TableHead>
                   <TableHead className="min-w-[260px]">Main question</TableHead>
                   <TableHead>Applied</TableHead>
                 </TableRow>
@@ -144,7 +142,6 @@ export function AuditApplications() {
                     {AUDIT_QUESTION_KEYS.map((k) => (
                       <TableCell key={k} className="whitespace-nowrap">{auditOptionLabel(k, r.meta?.[k]) || '—'}</TableCell>
                     ))}
-                    <TableCell dir="auto" className="whitespace-pre-wrap text-sm">{r.meta?.bottleneck || '—'}</TableCell>
                     <TableCell dir="auto" className="whitespace-pre-wrap text-sm">{r.meta?.mainQuestion || '—'}</TableCell>
                     <TableCell className="whitespace-nowrap text-xs text-muted-foreground">{new Date(r.submitted_at).toLocaleString()}</TableCell>
                   </TableRow>
