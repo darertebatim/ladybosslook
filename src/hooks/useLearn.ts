@@ -281,7 +281,8 @@ export function useLearnProgress() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('learn_lesson_progress')
-        .select('lesson_id');
+        .select('lesson_id')
+        .eq('user_id', user.id);
       if (error) throw error;
       return new Set((data || []).map((r) => r.lesson_id));
     },

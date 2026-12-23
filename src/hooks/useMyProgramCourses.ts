@@ -32,6 +32,7 @@ export function useMyProgramCourses() {
       const { data: enr, error } = await supabase
         .from('course_enrollments')
         .select('program_slug, round_id')
+        .eq('user_id', user.id)
         .eq('status', 'active');
       if (error) throw error;
       const slugs = [...new Set((enr || []).map((e) => e.program_slug).filter(Boolean))] as string[];
@@ -70,7 +71,7 @@ export function useMyProgramCourses() {
         moduleIds.length
           ? supabase.from('learn_lessons').select('id, module_id, duration_seconds').in('module_id', moduleIds).eq('is_published', true)
           : Promise.resolve({ data: [] } as any),
-        supabase.from('learn_lesson_progress').select('lesson_id'),
+        supabase.from('learn_lesson_progress').select('lesson_id').eq('user_id', user.id),
       ]);
       const done = new Set((progress || []).map((p: any) => p.lesson_id));
       const stats: Record<string, { n: number; c: number; d: number }> = {};
