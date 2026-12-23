@@ -99,13 +99,14 @@ export function PageHeader({
         </div>
       ) : (
         <div className="flex items-center gap-3 min-h-[44px]">
-          {menuBeforeBack && <div className="shrink-0 -ml-1"><HomeMenu /></div>}
+          <div className={menuBeforeBack ? "shrink-0 flex items-center gap-0 -ml-1" : "contents"}>
+          {menuBeforeBack && <HomeMenu />}
           {back && (
             backStyle === "plain" ? (
               <button
                 onClick={handleBack}
                 aria-label="Back"
-                className="flex items-center justify-center min-h-[44px] min-w-[44px] -ml-2 text-brand active:opacity-70 transition-opacity"
+                className={cn("flex items-center justify-center min-h-[44px] min-w-[44px] text-brand active:opacity-70 transition-opacity", !menuBeforeBack && "-ml-2")}
               >
                 <ChevronLeft className="h-7 w-7" />
               </button>
@@ -120,6 +121,7 @@ export function PageHeader({
               </IOSIconButton>
             )
           )}
+          </div>
           <h1 className={cn("flex-1 font-bold leading-tight truncate", compactTitle ? "text-xl" : "text-2xl")}>{title}</h1>
           {right && <div className="flex items-center gap-2">{right}</div>}
         </div>
