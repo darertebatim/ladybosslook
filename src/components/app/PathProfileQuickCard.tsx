@@ -95,14 +95,14 @@ export function PathProfileQuickCard({
         </span>
         <span
           className={`block truncate ${inset ? 'text-[10.5px] mt-0' : 'text-[11px] mt-0.5'}`}
-          style={{ color: O.fgMuted }}
+          style={{ color: '#000000' }}
         >
           {user.email || profile?.email || ''}
         </span>
       </span>
       <span
         className={`shrink-0 flex items-center gap-1 ${inset ? 'text-[10.5px]' : 'text-[11.5px]'} font-semibold`}
-        style={{ color: O.fgMuted }}
+        style={{ color: '#000000' }}
       >
         View & edit
       </span>
