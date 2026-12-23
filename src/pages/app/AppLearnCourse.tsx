@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useLocation, useParams, useNavigate } from 'react-router-dom';
 import {
   Play, Headphones, FileText, BookOpen, CheckCircle2,
-  Loader2, ChevronRight, GraduationCap, Lock, Sparkles, Info, Clock, Globe, Link2, Video,
+  Loader2, GraduationCap, Lock, Sparkles, Info, Clock, Globe, Link2, Video,
 } from 'lucide-react';
 import { PageHeader } from '@/components/app/ui/PageHeader';
 import { HostBadges } from '@/components/app/HostBadges';
@@ -52,8 +52,6 @@ export default function AppLearnCourse() {
   const { data: progress } = useLearnProgress();
   const { data: startDate } = useLearnCourseStartDate(courseId);
 
-  const [expandedModules, setExpandedModules] = useState<Set<string>>(new Set());
-  const [collapsedTouched, setCollapsedTouched] = useState(false);
   const [descOpen, setDescOpen] = useState(false);
 
   const flatLessons = useMemo(() => {
@@ -81,16 +79,6 @@ export default function AppLearnCourse() {
     (l) => !progress?.has(l.id) && !lockOf(l)
   );
   const nextIndex = nextLesson ? flatLessons.findIndex((l) => l.id === nextLesson.id) + 1 : 0;
-
-  const toggleModule = (id: string) => {
-    setCollapsedTouched(true);
-    setExpandedModules((prev) => {
-      const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
-      return next;
-    });
-  };
 
   const openLesson = (lessonId: string) => navigate(`/app/learn/${courseId}/${lessonId}`, {
     state: { from: returnTo },
@@ -200,20 +188,17 @@ export default function AppLearnCourse() {
               </div>
             ) : (
               <div className="space-y-3">
-                <h3 className="font-bold text-fg-warm px-1">Curriculum</h3>
+                <h3 className="font-bold text-fg-warm px-1">Modules and Lessons</h3>
                 {content?.modules.map((mod, mi) => {
                   const lessons = content.lessons.filter((l) => l.module_id === mod.id);
                   if (lessons.length === 0) return null;
                   const doneInModule = lessons.filter((l) => progress?.has(l.id)).length;
                   const modPct = lessons.length ? Math.round((doneInModule / lessons.length) * 100) : 0;
-                  const autoExpand = !collapsedTouched && nextLesson?.module_id === mod.id;
-                  const expanded = expandedModules.has(mod.id) || autoExpand;
                   const modDone = doneInModule === lessons.length;
                   return (
                     <div key={mod.id} className="bg-card-warm shadow-card-warm rounded-3xl overflow-hidden">
-                      <button
-                        onClick={() => toggleModule(mod.id)}
-                        className="w-full flex items-center gap-3 p-4 text-left active:opacity-80 transition-opacity min-h-[60px]"
+                      <div
+                        className="w-full flex items-center gap-3 p-4 text-left min-h-[60px]"
                       >
                         <div className={cn(
                           'w-9 h-9 rounded-full flex items-center justify-center shrink-0',
@@ -226,18 +211,14 @@ export default function AppLearnCourse() {
                           )}
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className="font-semibold text-fg-warm line-clamp-2 break-words">{mod.title}</p>
+                          <h4 className="font-semibold text-fg-warm line-clamp-2 break-words">{mod.title}</h4>
                           <div className="flex items-center gap-2 mt-1.5">
                             <ProgressBar value={modPct} className="max-w-[120px] flex-1" />
                             <p className="text-xs text-fg-warm-muted">{doneInModule}/{lessons.length}</p>
                           </div>
                         </div>
-                        <ChevronRight
-                          className={cn('h-5 w-5 text-fg-warm-muted transition-transform', expanded && 'rotate-90')}
-                        />
-                      </button>
+                      </div>
 
-                      {expanded && (
                         <div className="px-3 pb-3 space-y-1.5">
                           {lessons.map((lesson, li) => {
                             const Icon = LESSON_ICONS[lesson.lesson_type] || Play;
@@ -295,7 +276,6 @@ export default function AppLearnCourse() {
                             );
                           })}
                         </div>
-                      )}
                     </div>
                   );
                 })}
