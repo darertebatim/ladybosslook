@@ -226,10 +226,12 @@ export function MyLearningCard() {
           <Link
             to="/app/myprograms"
             onClick={() => haptic.light()}
-            className="-mr-2 -mt-1 flex min-h-[44px] flex-shrink-0 items-center gap-1 px-2 text-xs font-bold text-fg-warm active:opacity-70"
+            className="flex flex-shrink-0 flex-col items-center gap-1 text-fg-warm active:opacity-70"
           >
-            All Programs
-            <ChevronRight className="h-4 w-4" />
+            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-orange shadow-ios">
+              <GraduationCap className="h-5 w-5 text-white" />
+            </span>
+            <span className="text-[10px] font-semibold leading-tight">Programs</span>
           </Link>
         </div>
         {/* Profile peek — between the welcome and the program name */}
