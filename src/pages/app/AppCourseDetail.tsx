@@ -1922,7 +1922,47 @@ const AppCourseDetail = () => {
                     </Alert>
                   )}
 
-                  {/* Next Session Card - shown at the top for quick visibility */}
+                  {/* New Sessions Available Banner */}
+                  {hasNewSessions && round && (
+                    <Alert className="border-0 bg-card-warm shadow-ios rounded-2xl tour-sync-banner">
+                      <CalendarPlus className="h-4 w-4 text-fg-warm" />
+                      <AlertDescription className="flex items-center justify-between gap-4">
+                        <span className="text-sm text-fg-warm">
+                          {getUnsyncedCount(sessionIds)} new session
+                          {getUnsyncedCount(sessionIds) > 1 ? "s" : ""}{" "}
+                          available! Sync to your calendar.
+                        </span>
+                        <Button
+                          size="sm"
+                          className="shrink-0 bg-brand text-white border-0 shadow-ios rounded-full"
+                          onClick={handleSyncAllSessions}
+                          disabled={isSyncingAllSessions}
+                        >
+                          {isSyncingAllSessions ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                          ) : (
+                            <>
+                              <CalendarPlus className="h-4 w-4 mr-1" />
+                              Sync {getUnsyncedCount(sessionIds)}
+                            </>
+                          )}
+                        </Button>
+                      </AlertDescription>
+                    </Alert>
+                  )}
+
+
+                  {/* Quick Actions - Only show if enrollment has a round */}
+                  {round && (
+                    <Card className="tour-quick-actions rounded-2xl border-0 !shadow-ios bg-card-warm">
+                      <CardHeader>
+                        <CardTitle className="flex items-center gap-2 text-fg-warm">
+                          <Calendar className="h-5 w-5" />
+                          Quick Actions
+                        </CardTitle>
+                      </CardHeader>
+                      <CardContent className="space-y-3">
+                  {/* Next Session - above Google Meet inside Quick Actions */}
                   {(() => {
                      const nextSession = !round?.is_self_paced && dbSessions?.find(
                       (s) => !isSessionPast(s.session_date, s.duration_minutes),
@@ -2025,46 +2065,6 @@ const AppCourseDetail = () => {
                     );
                   })()}
 
-                  {/* New Sessions Available Banner */}
-                  {hasNewSessions && round && (
-                    <Alert className="border-0 bg-card-warm shadow-ios rounded-2xl tour-sync-banner">
-                      <CalendarPlus className="h-4 w-4 text-fg-warm" />
-                      <AlertDescription className="flex items-center justify-between gap-4">
-                        <span className="text-sm text-fg-warm">
-                          {getUnsyncedCount(sessionIds)} new session
-                          {getUnsyncedCount(sessionIds) > 1 ? "s" : ""}{" "}
-                          available! Sync to your calendar.
-                        </span>
-                        <Button
-                          size="sm"
-                          className="shrink-0 bg-brand text-white border-0 shadow-ios rounded-full"
-                          onClick={handleSyncAllSessions}
-                          disabled={isSyncingAllSessions}
-                        >
-                          {isSyncingAllSessions ? (
-                            <Loader2 className="h-4 w-4 animate-spin" />
-                          ) : (
-                            <>
-                              <CalendarPlus className="h-4 w-4 mr-1" />
-                              Sync {getUnsyncedCount(sessionIds)}
-                            </>
-                          )}
-                        </Button>
-                      </AlertDescription>
-                    </Alert>
-                  )}
-
-
-                  {/* Quick Actions - Only show if enrollment has a round */}
-                  {round && (
-                    <Card className="tour-quick-actions rounded-2xl border-0 !shadow-ios bg-card-warm">
-                      <CardHeader>
-                        <CardTitle className="flex items-center gap-2 text-fg-warm">
-                          <Calendar className="h-5 w-5" />
-                          Quick Actions
-                        </CardTitle>
-                      </CardHeader>
-                      <CardContent className="space-y-3">
                         {/* 1. Join Google Meet - Time-sensitive (only when first session is on Meet) */}
                         {round.google_meet_link && (round as any).first_session_is_google_meet !== false && (
                           <Button
