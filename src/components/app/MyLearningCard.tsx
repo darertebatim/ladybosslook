@@ -2,14 +2,12 @@ import { isSupportChatBlockedForRegion } from '@/lib/regionRestrictions';
 import { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
-import { format, isToday } from 'date-fns';
+import { format } from 'date-fns';
 import {
   GraduationCap,
   Play,
-  CalendarClock,
   ChevronRight,
   Headset,
-  LayoutGrid,
   MessageCircle,
 } from 'lucide-react';
 import { haptic } from '@/lib/haptics';
@@ -225,9 +223,14 @@ export function MyLearningCard() {
                 : `Welcome back${firstName ? `, ${firstName}` : ''}`}
             </h3>
           </div>
-          <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-2xl bg-gradient-orange shadow-ios">
-            <GraduationCap className="h-5 w-5 text-white" />
-          </div>
+          <Link
+            to="/app/myprograms"
+            onClick={() => haptic.light()}
+            className="-mr-2 -mt-1 flex min-h-[44px] flex-shrink-0 items-center gap-1 px-2 text-xs font-bold text-fg-warm active:opacity-70"
+          >
+            All Programs
+            <ChevronRight className="h-4 w-4" />
+          </Link>
         </div>
         {/* Profile peek — between the welcome and the program name */}
         <PathProfileQuickCard variant="inset" className="-mx-1 mt-4" />
@@ -319,89 +322,31 @@ export function MyLearningCard() {
               style={{ width: `${shownPercent}%` }}
             />
           </div>
-          <Link
-            to={programPath}
-            state={{ from: location.pathname }}
-            onClick={() => haptic.light()}
-            className="-mx-1 mt-3 flex items-center gap-2 rounded-2xl bg-peach px-3.5 py-2.5 active:opacity-80"
-          >
-            <span className="min-w-0 flex-1"><p className="text-[13.5px] font-semibold leading-tight text-fg-warm line-clamp-1">
-              {enrollment.course_name}
-            </p>
-            <p className="mt-0.5 text-[11px] font-medium leading-tight text-fg-warm/60 line-clamp-1">
-              {round?.round_name ? `${round.round_name}${isSelfPaced ? ' · Self-paced' : ''}` : 'Self-paced'}
-            </p></span><ChevronRight className="h-4 w-4 flex-shrink-0 text-fg-warm-muted" />
-          </Link>
         </div>
       )}
-      {totalLessons === 0 && (
-        <Link
-          to={programPath}
-          state={{ from: location.pathname }}
-          onClick={() => haptic.light()}
-          className="mx-3 mt-3 flex items-center gap-2 rounded-2xl bg-peach px-3.5 py-2.5 active:opacity-80"
-        >
-          <span className="min-w-0 flex-1"><p className="text-[13.5px] font-semibold leading-tight text-fg-warm line-clamp-1">
-            {enrollment.course_name}
-          </p>
-          <p className="mt-0.5 text-[11px] font-medium leading-tight text-fg-warm/60 line-clamp-1">
-            {round?.round_name ? `${round.round_name}${isSelfPaced ? ' · Self-paced' : ''}` : 'Self-paced'}
-          </p></span><ChevronRight className="h-4 w-4 flex-shrink-0 text-fg-warm-muted" />
-        </Link>
-      )}
 
-
-       {/* Next live session / self-paced learning + My Programs */}
-      <div className="mx-3 mt-3 grid grid-cols-[3fr_1fr] gap-2">
-        {sessionDate ? (
-          <Link
-            to={programPath}
-            onClick={() => haptic.light()}
-            className="flex items-center gap-2.5 rounded-2xl bg-peach px-3 py-2.5 active:opacity-90"
-          >
-            <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-xl bg-card-warm">
-              <CalendarClock className="h-4 w-4 text-brand" />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-[12.5px] font-bold leading-tight text-fg-warm line-clamp-1">
-                Next live session
-              </span>
-              <span className="block text-[11.5px] leading-tight text-fg-warm-muted line-clamp-1">
-                {isToday(new Date(sessionDate))
-                  ? `Today · ${format(new Date(sessionDate), 'h:mm a')}`
-                  : format(new Date(sessionDate), 'EEE, MMM d · h:mm a')}
-              </span>
-            </span>
-            <ChevronRight className="h-4 w-4 flex-shrink-0 text-fg-warm-muted" />
-          </Link>
-        ) : (
-          <Link
-            to={programPath}
-            onClick={() => haptic.light()}
-            className="flex items-center gap-2.5 rounded-2xl bg-peach px-3 py-2.5 active:opacity-90"
-          >
-            <span className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-xl bg-card-warm">
-              <CalendarClock className="h-4 w-4 text-brand" />
-            </span>
-            <span className="min-w-0 flex-1">
-              <span className="block text-[12.5px] font-bold leading-tight text-fg-warm line-clamp-1">
-                Learn at your own pace
-              </span>
-            </span>
-            <ChevronRight className="h-4 w-4 flex-shrink-0 text-fg-warm-muted" />
-          </Link>
+      {/* Program and next session — one full-width banner */}
+      <Link
+        to={programPath}
+        state={{ from: location.pathname }}
+        onClick={() => haptic.light()}
+        className="mx-3 mt-4 block rounded-3xl bg-gradient-orange p-5 text-white shadow-ios transition-transform active:scale-[0.99]"
+      >
+        <p className="text-xs font-semibold uppercase tracking-wide">
+          {sessionDate ? 'Next live session' : 'Learn at your own pace'}
+        </p>
+        <p className="mt-1 text-lg font-semibold leading-snug">
+          {enrollment.course_name}
+        </p>
+        {round?.round_name && (
+          <p className="mt-1 text-sm font-medium">{round.round_name}</p>
         )}
-        <Link
-          to="/app/programs"
-          onClick={() => haptic.light()}
-          className="flex flex-col items-center justify-center gap-1.5 rounded-2xl bg-peach py-2.5 text-brand active:opacity-90"
-        >
-          <LayoutGrid className="h-4 w-4" />
-          <span className="text-[10.5px] font-extrabold text-fg-warm">My Programs</span>
-        </Link>
-      </div>
-
-
+        {sessionDate && (
+          <p className="mt-2 text-sm leading-relaxed">
+            {format(new Date(sessionDate), 'EEEE, MMMM d • h:mm a')} (your local time)
+          </p>
+        )}
+      </Link>
 
       {/* Support */}
       {isSupportChatBlockedForRegion() ? null : supportUnread > 0 && supportSummary?.lastMessage ? (
