@@ -1988,7 +1988,7 @@ const AppCourseDetail = () => {
                             )}
                           </div>
                           <button
-                            className={`w-full flex items-center gap-3 p-3 rounded-2xl shadow-ios text-left active:scale-[0.99] transition-transform ${
+                            className={`w-full flex items-center gap-2.5 p-3 rounded-2xl shadow-ios text-left active:scale-[0.99] transition-transform ${
                               isTodayNext
                                 ? "bg-[hsl(var(--tint-peach))] text-fg-warm"
                                 : "bg-white"
@@ -1999,7 +1999,7 @@ const AppCourseDetail = () => {
                                 : navigate(`/app/programs/${slug}`)
                             }
                           >
-                            <div className="flex flex-col items-center justify-center w-12 shrink-0">
+                            <div className="flex flex-col items-center justify-center w-10 shrink-0">
                               <span className="text-xs text-muted-foreground uppercase">
                                 {format(nextDate, "MMM")}
                               </span>
@@ -2008,10 +2008,10 @@ const AppCourseDetail = () => {
                               </span>
                             </div>
                             <div className="flex-1 min-w-0">
-                              <p className="font-medium truncate">
+                              <p className="text-sm font-semibold truncate">
                                 {nextSession.title}
                               </p>
-                              <p className="text-sm text-muted-foreground">
+                              <p className="text-xs text-muted-foreground whitespace-nowrap truncate">
                                 {formatSessionTime(nextDate)} •{" "}
                                 {nextSession.duration_minutes || 90} min
                               </p>
@@ -2023,7 +2023,7 @@ const AppCourseDetail = () => {
                                   haptic.light();
                                   openExternal(round.google_meet_link!);
                                 }}
-                                className="shrink-0 inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full text-xs font-semibold bg-fg-warm text-white shadow-ios transition-all active:scale-95"
+                                className="shrink-0 inline-flex items-center gap-1.5 h-9 px-3 rounded-full text-xs font-semibold bg-fg-warm text-white shadow-ios transition-all active:scale-95"
                               >
                                 <Video className="h-4 w-4" />
                                 <span>Go live</span>
@@ -2035,7 +2035,7 @@ const AppCourseDetail = () => {
                                   handleAddSingleSession(nextSession);
                                 }}
                                 className={cn(
-                                  "shrink-0 inline-flex items-center gap-1.5 h-9 px-3.5 rounded-full text-xs font-semibold shadow-ios transition-all active:scale-95",
+                                  "shrink-0 inline-flex items-center gap-1.5 h-9 px-3 rounded-full text-xs font-semibold shadow-ios transition-all active:scale-95",
                                   isSessionSynced(nextSession.id)
                                     ? "bg-white text-green-600"
                                     : "bg-brand text-white",
