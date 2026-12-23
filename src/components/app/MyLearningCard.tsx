@@ -334,9 +334,12 @@ export function MyLearningCard() {
         onClick={() => haptic.light()}
         className="mx-3 mt-4 block rounded-3xl bg-gradient-orange p-5 text-white shadow-ios transition-transform active:scale-[0.99]"
       >
-        <p className="text-xs font-semibold uppercase tracking-wide">
-          {sessionDate ? 'Next live session' : 'Learn at your own pace'}
-        </p>
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-xs font-semibold uppercase tracking-wide">
+            {sessionDate ? 'Next live session' : 'Learn at your own pace'}
+          </p>
+          <ChevronRight className="h-5 w-5 flex-shrink-0" aria-hidden="true" />
+        </div>
         <p className="mt-1 text-lg font-semibold leading-snug">
           {enrollment.course_name}
         </p>
