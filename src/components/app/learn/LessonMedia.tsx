@@ -5,6 +5,7 @@ import { Play, Pause, ExternalLink, Loader2, Headphones, FileText, RotateCcw, Ro
 import { detectVideoType, extractYouTubeId, extractVimeoId, extractGoogleDriveId, getVideoPlatformLabel, isVerticalVideo } from '@/lib/videoUtils';
 import { smartOpenUrl } from '@/lib/navigation-utils';
 import { cn } from '@/lib/utils';
+import { nextLessonAudioSpeed } from '@/lib/lessonAudioSpeed';
 
 /* ------------------------------------------------------------------ */
 /* Video — plays inline inside the lesson page (no full-screen sheet)  */
@@ -144,6 +145,11 @@ export function LessonAudio({
   const [loading, setLoading] = useState(false);
   const [current, setCurrent] = useState(0);
   const [duration, setDuration] = useState(durationSeconds || 0);
+  const [speed, setSpeed] = useState(1);
+
+  useEffect(() => {
+    if (audioRef.current) audioRef.current.playbackRate = speed;
+  }, [speed, url]);
 
   useEffect(() => {
     setPlaying(false);
@@ -228,8 +234,16 @@ export function LessonAudio({
           className="w-full accent-[hsl(var(--brand-primary))]"
           aria-label="Seek"
         />
-        <div className="flex items-center justify-between text-xs text-fg-warm-muted">
+        <div className="flex items-center justify-between gap-3 text-xs text-fg-warm-muted">
           <span>{fmt(current)}</span>
+          <button
+            type="button"
+            onClick={() => setSpeed(nextLessonAudioSpeed(speed))}
+            aria-label={`Playback speed: ${speed}x`}
+            className="min-h-[44px] min-w-[64px] px-3 rounded-full bg-peach text-fg-warm font-semibold text-sm active:scale-95 transition-transform"
+          >
+            {speed}x
+          </button>
           <span>{fmt(duration)}</span>
         </div>
       </div>
@@ -241,7 +255,10 @@ export function LessonAudio({
         onPlay={() => { setPlaying(true); setLoading(false); }}
         onPause={() => setPlaying(false)}
         onEnded={() => setPlaying(false)}
-        onLoadedMetadata={(e) => setDuration(e.currentTarget.duration || durationSeconds || 0)}
+        onLoadedMetadata={(e) => {
+          e.currentTarget.playbackRate = speed;
+          setDuration(e.currentTarget.duration || durationSeconds || 0);
+        }}
         onTimeUpdate={(e) => setCurrent(e.currentTarget.currentTime)}
         className="hidden"
       />
