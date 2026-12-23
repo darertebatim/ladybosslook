@@ -345,7 +345,35 @@ export default function AppLearnLesson() {
 
             {renderMedia()}
 
+            <button
+              onClick={handleComplete}
+              disabled={setComplete.isPending}
+              className={cn(
+                'w-full flex items-center justify-center gap-2 rounded-full font-semibold shadow-ios min-h-[52px] active:scale-[0.98] transition-transform',
+                isDone ? 'bg-peach text-fg-warm' : 'bg-brand text-white'
+              )}
+            >
+              {setComplete.isPending ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Check className={cn('h-4 w-4', isDone && 'text-brand')} />
+              )}
+              {isDone ? 'Completed — tap to undo' : next ? 'Complete & continue' : 'Mark as complete'}
+            </button>
+
             {lessonNavigation}
+
+
+            {lesson.description && (
+              <p className="text-sm text-fg-warm-muted whitespace-pre-line">{lesson.description}</p>
+            )}
+
+            {lesson.content_html && (
+              <div
+                className="prose prose-sm max-w-none text-fg-warm [&_a]:text-brand [&_img]:rounded-2xl [&_p]:text-fg-warm [&_li]:text-fg-warm [&_h1]:text-fg-warm [&_h2]:text-fg-warm [&_h3]:text-fg-warm [&_strong]:text-fg-warm"
+                dangerouslySetInnerHTML={{ __html: lesson.content_html }}
+              />
+            )}
 
             {attachments.length > 0 && (
               <div className="space-y-2 pt-1">
@@ -365,32 +393,6 @@ export default function AppLearnLesson() {
               </div>
             )}
 
-            {lesson.description && (
-              <p className="text-sm text-fg-warm-muted whitespace-pre-line">{lesson.description}</p>
-            )}
-
-            {lesson.content_html && (
-              <div
-                className="prose prose-sm max-w-none text-fg-warm [&_a]:text-brand [&_img]:rounded-2xl [&_p]:text-fg-warm [&_li]:text-fg-warm [&_h1]:text-fg-warm [&_h2]:text-fg-warm [&_h3]:text-fg-warm [&_strong]:text-fg-warm"
-                dangerouslySetInnerHTML={{ __html: lesson.content_html }}
-              />
-            )}
-
-            <button
-              onClick={handleComplete}
-              disabled={setComplete.isPending}
-              className={cn(
-                'w-full flex items-center justify-center gap-2 rounded-full font-semibold shadow-ios min-h-[52px] active:scale-[0.98] transition-transform',
-                isDone ? 'bg-peach text-fg-warm' : 'bg-brand text-white'
-              )}
-            >
-              {setComplete.isPending ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Check className={cn('h-4 w-4', isDone && 'text-brand')} />
-              )}
-              {isDone ? 'Completed — tap to undo' : next ? 'Complete & continue' : 'Mark as complete'}
-            </button>
           </div>
         )}
 
