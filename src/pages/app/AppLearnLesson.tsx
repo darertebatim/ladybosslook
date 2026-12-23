@@ -267,6 +267,24 @@ export default function AppLearnLesson() {
 
   const Icon = LESSON_ICONS[lesson.lesson_type] || Play;
   const attachments = Array.isArray(lesson.attachments) ? lesson.attachments : [];
+  const lessonNavigation = (
+    <div className="flex items-center gap-3">
+      <button
+        disabled={!prev}
+        onClick={() => goTo(prev)}
+        className="flex-1 flex items-center justify-center gap-1.5 rounded-full bg-card-warm shadow-card-warm min-h-[48px] text-sm font-medium text-fg-warm disabled:opacity-40 active:scale-[0.98] transition-transform"
+      >
+        <ChevronLeft className="h-4 w-4" /> Previous
+      </button>
+      <button
+        disabled={!next}
+        onClick={() => goTo(next)}
+        className="flex-1 flex items-center justify-center gap-1.5 rounded-full bg-card-warm shadow-card-warm min-h-[48px] text-sm font-medium text-fg-warm disabled:opacity-40 active:scale-[0.98] transition-transform"
+      >
+        Next <ChevronRight className="h-4 w-4" />
+      </button>
+    </div>
+  );
 
   return (
     <div className="app-theme min-h-screen bg-background pb-32">
@@ -327,16 +345,7 @@ export default function AppLearnLesson() {
 
             {renderMedia()}
 
-            {lesson.description && (
-              <p className="text-sm text-fg-warm-muted whitespace-pre-line">{lesson.description}</p>
-            )}
-
-            {lesson.content_html && (
-              <div
-                className="prose prose-sm max-w-none text-fg-warm [&_a]:text-brand [&_img]:rounded-2xl [&_p]:text-fg-warm [&_li]:text-fg-warm [&_h1]:text-fg-warm [&_h2]:text-fg-warm [&_h3]:text-fg-warm [&_strong]:text-fg-warm"
-                dangerouslySetInnerHTML={{ __html: lesson.content_html }}
-              />
-            )}
+            {lessonNavigation}
 
             {attachments.length > 0 && (
               <div className="space-y-2 pt-1">
@@ -354,6 +363,17 @@ export default function AppLearnLesson() {
                   </button>
                 ))}
               </div>
+            )}
+
+            {lesson.description && (
+              <p className="text-sm text-fg-warm-muted whitespace-pre-line">{lesson.description}</p>
+            )}
+
+            {lesson.content_html && (
+              <div
+                className="prose prose-sm max-w-none text-fg-warm [&_a]:text-brand [&_img]:rounded-2xl [&_p]:text-fg-warm [&_li]:text-fg-warm [&_h1]:text-fg-warm [&_h2]:text-fg-warm [&_h3]:text-fg-warm [&_strong]:text-fg-warm"
+                dangerouslySetInnerHTML={{ __html: lesson.content_html }}
+              />
             )}
 
             <button
@@ -374,6 +394,8 @@ export default function AppLearnLesson() {
           </div>
         )}
 
+        {unlockAt && lessonNavigation}
+
         {doneCount >= total && total > 0 && (
           <div className="bg-mint rounded-3xl p-6 text-center space-y-2">
             <Trophy className="h-8 w-8 text-brand mx-auto" />
@@ -381,24 +403,6 @@ export default function AppLearnLesson() {
             <p className="text-sm text-fg-warm-muted">You finished every lesson in {course?.title}.</p>
           </div>
         )}
-
-        {/* Prev / next */}
-        <div className="flex items-center gap-3">
-          <button
-            disabled={!prev}
-            onClick={() => goTo(prev)}
-            className="flex-1 flex items-center justify-center gap-1.5 rounded-full bg-card-warm shadow-card-warm min-h-[48px] text-sm font-medium text-fg-warm disabled:opacity-40 active:scale-[0.98] transition-transform"
-          >
-            <ChevronLeft className="h-4 w-4" /> Previous
-          </button>
-          <button
-            disabled={!next}
-            onClick={() => goTo(next)}
-            className="flex-1 flex items-center justify-center gap-1.5 rounded-full bg-card-warm shadow-card-warm min-h-[48px] text-sm font-medium text-fg-warm disabled:opacity-40 active:scale-[0.98] transition-transform"
-          >
-            Next <ChevronRight className="h-4 w-4" />
-          </button>
-        </div>
       </div>
 
       {/* All lessons sheet */}
