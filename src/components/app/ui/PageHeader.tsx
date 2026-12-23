@@ -36,6 +36,10 @@ export interface PageHeaderProps {
   sticky?: boolean;
   /** Burger menu + support headset on the left, centered title (main-page look). */
   menu?: boolean;
+  /** Show just the burger before Back on detail pages. */
+  menuBeforeBack?: boolean;
+  /** Compact detail-page title; main headers keep their standard size. */
+  compactTitle?: boolean;
   /** Trophy + streak pill on the right, opening Presence. */
   stats?: boolean;
   className?: string;
@@ -52,6 +56,8 @@ export function PageHeader({
   backStyle = "circle",
   sticky = true,
   menu = false,
+  menuBeforeBack = false,
+  compactTitle = false,
   stats = false,
   className,
 }: PageHeaderProps) {
@@ -93,6 +99,7 @@ export function PageHeader({
         </div>
       ) : (
         <div className="flex items-center gap-3 min-h-[44px]">
+          {menuBeforeBack && <div className="shrink-0 -ml-1"><HomeMenu /></div>}
           {back && (
             backStyle === "plain" ? (
               <button
@@ -113,7 +120,7 @@ export function PageHeader({
               </IOSIconButton>
             )
           )}
-          <h1 className="flex-1 text-2xl font-bold leading-tight truncate">{title}</h1>
+          <h1 className={cn("flex-1 font-bold leading-tight truncate", compactTitle ? "text-xl" : "text-2xl")}>{title}</h1>
           {right && <div className="flex items-center gap-2">{right}</div>}
         </div>
       )}

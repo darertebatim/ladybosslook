@@ -299,6 +299,8 @@ export default function AppLearnLesson() {
     <div className="app-theme min-h-screen bg-background pb-32">
       <PageHeader
         title={course?.title || 'Lesson'}
+        menuBeforeBack
+        compactTitle
         back
         backStyle="plain"
         onBack={backToCourse}
