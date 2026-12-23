@@ -13,6 +13,7 @@ import { useRoutinePlayerContext } from '@/components/app/RoutinePlayerProvider'
 import { Share2, X } from 'lucide-react';
 import { useShareContent } from '@/hooks/useShareContent';
 import { triggerSoftReview } from '@/lib/appReview';
+import { getMoodReturnTo } from '@/lib/moodNavigation';
 
 import journalImg from '@/assets/mood-card-journal.png';
 import breathingImg from '@/assets/mood-card-breathing.png';
@@ -58,7 +59,7 @@ export function MoodCelebrationSheet({
   const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
-  const returnTo = (location.state as { from?: string } | null)?.from || '/app/home';
+  const returnTo = getMoodReturnTo(location.state as { from?: string } | null);
   const moodData = mood ? MOOD_CONFIG[mood] : null;
   const moodLabel = mood ? t(`moodPage.moods.${mood}`, { defaultValue: mood }) : '';
   const celebrationText = mood ? t(`moodPage.celebration.${mood}`, { defaultValue: '' }) : '';
@@ -89,7 +90,7 @@ export function MoodCelebrationSheet({
     haptic.medium();
     const route = action.routeKey === 'journal' 
       ? `/app/reflections/free-form?mood=${mood}` 
-      : action.route || '/app/home';
+      : action.route || returnTo;
     
     // If interceptor returns true, don't navigate yet
     if (onActionClick?.(route)) {

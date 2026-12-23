@@ -22,6 +22,7 @@ import { Button } from '@/components/ui/button';
 import { getSubmoods } from '@/lib/submoods';
 import { Textarea } from '@/components/ui/textarea';
 import { CONTEXT_OPTIONS, type ContextOption } from '@/lib/emotionData';
+import { getMoodReturnTo } from '@/lib/moodNavigation';
 
 const CONTEXT_ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   Heart, Cloud, Briefcase, GraduationCap, Dumbbell, HeartPulse,
@@ -45,7 +46,7 @@ export function MoodDashboard() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const location = useLocation();
-  const returnTo = (location.state as { from?: string } | null)?.from || '/app/home';
+  const returnTo = getMoodReturnTo(location.state as { from?: string } | null);
   const { autoCompleteMood } = useAutoCompleteProTask();
   const { data: todayMood } = useTodayMood();
   const createMoodLog = useCreateMoodLog();
