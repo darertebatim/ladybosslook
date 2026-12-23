@@ -340,9 +340,6 @@ export function MyLearningCard() {
         <p className="mt-1 text-lg font-semibold leading-snug">
           {enrollment.course_name}
         </p>
-        {round?.round_name && (
-          <p className="mt-1 text-sm font-medium">{round.round_name}</p>
-        )}
         {sessionDate && (
           <p className="mt-2 text-sm leading-relaxed">
             {format(new Date(sessionDate), 'EEEE, MMMM d • h:mm a')} (your local time)
