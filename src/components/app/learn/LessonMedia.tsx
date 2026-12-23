@@ -221,6 +221,14 @@ export function LessonAudio({
             <span className="absolute text-[8px] font-bold text-brand">30</span>
           </button>
         </div>
+        <button
+          type="button"
+          onClick={() => setSpeed(nextLessonAudioSpeed(speed))}
+          aria-label={`Playback speed: ${speed}x`}
+          className="absolute top-3 right-3 min-h-[44px] min-w-[64px] px-3 rounded-full bg-background text-foreground shadow-ios font-semibold text-sm active:scale-95 transition-transform"
+        >
+          {speed}x
+        </button>
       </div>
 
       <div className="p-3 space-y-1.5">
@@ -236,14 +244,6 @@ export function LessonAudio({
         />
         <div className="flex items-center justify-between gap-3 text-xs text-fg-warm-muted">
           <span>{fmt(current)}</span>
-          <button
-            type="button"
-            onClick={() => setSpeed(nextLessonAudioSpeed(speed))}
-            aria-label={`Playback speed: ${speed}x`}
-            className="min-h-[44px] min-w-[64px] px-3 rounded-full bg-peach text-fg-warm font-semibold text-sm active:scale-95 transition-transform"
-          >
-            {speed}x
-          </button>
           <span>{fmt(duration)}</span>
         </div>
       </div>
