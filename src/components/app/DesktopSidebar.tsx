@@ -1,38 +1,37 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import QRCode from "qrcode";
 import {
-  ClipboardList,
+  GraduationCap,
   Route as RouteIcon,
   Headphones,
+  Headset,
   Compass,
   Smartphone,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { RILO_DOWNLOAD_URL } from "@/components/chat/DownloadRiloDialog";
 import riloLogo from "@/assets/rilo-app-icon.png";
+import { isSupportChatBlockedForRegion } from "@/lib/regionRestrictions";
 
-type NavItem = { path: string; label: string; icon: typeof ClipboardList; match?: string };
-
-const NAV_ITEMS: NavItem[] = [
-  { path: "/app/path", label: "My Rilo Path", icon: RouteIcon },
-  { path: "/app/home", label: "Today", icon: ClipboardList },
-  { path: "/app/player", label: "Listen", icon: Headphones, match: "/app/player" },
-  { path: "/app/tools", label: "Explore", icon: Compass },
-];
+type NavItem = { path: string; label: string; icon: typeof GraduationCap; match?: string };
 
 function NavGroup({ items, pathname }: { items: NavItem[]; pathname: string }) {
   return (
     <div className="space-y-1">
       {items.map((item) => {
         const Icon = item.icon;
-        const active = item.match ? pathname.startsWith(item.match) : pathname === item.path;
+        const active = item.match
+          ? pathname === item.match || pathname.startsWith(`${item.match}/`)
+          : pathname === item.path;
         return (
           <Link
             key={item.path}
             to={item.path}
+            aria-current={active ? "page" : undefined}
             className={cn(
-              "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors",
+              "flex items-center gap-3 rounded-xl px-3 py-2.5 min-h-[44px] text-sm transition-colors",
               active
                 ? "bg-[hsl(var(--brand-primary)/0.12)] text-brand font-semibold"
                 : "text-fg-warm-muted active:bg-muted/60",
@@ -48,12 +47,22 @@ function NavGroup({ items, pathname }: { items: NavItem[]; pathname: string }) {
 }
 
 /**
- * Desktop presentation of the same four destinations used by the phone tab bar.
+ * Desktop presentation of the same five destinations used by the phone tab bar.
  * Fixed positioning keeps it entirely outside the app page's scroll layout.
  */
 export function DesktopSidebar() {
   const { pathname } = useLocation();
+  const { t } = useTranslation();
   const [qrUrl, setQrUrl] = useState<string | null>(null);
+  const navItems: NavItem[] = [
+    { path: "/app/path", label: t("nav.myRilo"), icon: RouteIcon, match: "/app/path" },
+    { path: "/app/myprograms", label: t("nav.myPrograms"), icon: GraduationCap,
+      match: pathname.startsWith("/app/learn/") ? "/app/learn" : "/app/myprograms" },
+    { path: "/app/tools", label: t("nav.tools"), icon: Compass, match: "/app/tools" },
+    { path: "/app/player", label: t("nav.player"), icon: Headphones,
+      match: pathname.startsWith("/app/watch") ? "/app/watch" : "/app/player" },
+    { path: "/app/chat", label: t("nav.support"), icon: Headset, match: "/app/chat" },
+  ].filter((item) => item.path !== "/app/chat" || !isSupportChatBlockedForRegion());
 
   useEffect(() => {
     let cancelled = false;
@@ -78,7 +87,7 @@ export function DesktopSidebar() {
       </Link>
 
       <nav className="flex-1 px-3">
-        <NavGroup items={NAV_ITEMS} pathname={pathname} />
+        <NavGroup items={navItems} pathname={pathname} />
       </nav>
 
       <div className="p-3">
