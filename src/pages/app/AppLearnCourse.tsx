@@ -226,7 +226,7 @@ export default function AppLearnCourse() {
                       </div>
 
                         <div className="px-3 pb-3 space-y-1.5">
-                          {lessons.map((lesson, li) => {
+                          {lessons.map((lesson) => {
                             const Icon = LESSON_ICONS[lesson.lesson_type] || Play;
                             const isDone = progress?.has(lesson.id);
                             const unlockAt = lockOf(lesson);
@@ -262,7 +262,7 @@ export default function AppLearnCourse() {
                                       isDone ? 'text-fg-warm-muted' : 'text-fg-warm'
                                     )}
                                   >
-                                    {li + 1}. {lesson.title}
+                                    {flatLessons.findIndex((l) => l.id === lesson.id) + 1}. {lesson.title}
                                   </span>
                                   <span className="flex items-center gap-2 text-xs text-fg-warm-muted">
                                     {unlockAt ? (
