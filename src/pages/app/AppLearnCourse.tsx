@@ -198,20 +198,20 @@ export default function AppLearnCourse() {
                   return (
                     <div key={mod.id} className="bg-card-warm shadow-card-warm rounded-3xl overflow-hidden">
                       <div
-                        className="w-full flex items-center gap-3 p-4 text-left min-h-[60px]"
+                        className="w-full flex items-center gap-2 px-4 py-3 text-left"
                       >
                         <div className={cn(
-                          'w-9 h-9 rounded-full flex items-center justify-center shrink-0',
+                          'w-6 h-6 rounded-full flex items-center justify-center shrink-0',
                           modDone ? 'bg-brand' : 'bg-peach'
                         )}>
                           {modDone ? (
-                            <CheckCircle2 className="h-5 w-5 text-white" />
+                            <CheckCircle2 className="h-3.5 w-3.5 text-primary-foreground" />
                           ) : (
-                            <span className="text-sm font-bold text-brand">{mi + 1}</span>
+                            <span className="text-xs font-medium text-brand">{mi + 1}</span>
                           )}
                         </div>
                         <div className="flex-1 min-w-0">
-                          <h4 className="font-semibold text-fg-warm line-clamp-2 break-words">{mod.title}</h4>
+                          <h4 className="text-xs font-medium text-fg-warm-muted line-clamp-2 break-words">{mod.title}</h4>
                           <div className="flex items-center gap-2 mt-1.5">
                             <ProgressBar value={modPct} className="max-w-[120px] flex-1" />
                             <p className="text-xs text-fg-warm-muted">{doneInModule}/{lessons.length}</p>
@@ -252,8 +252,8 @@ export default function AppLearnCourse() {
                                 <span className="flex-1 min-w-0">
                                   <span
                                     className={cn(
-                                      'block text-sm line-clamp-2 break-words',
-                                      isDone ? 'text-fg-warm-muted' : 'text-fg-warm font-medium'
+                                      'block text-base font-semibold leading-snug line-clamp-2 break-words',
+                                      isDone ? 'text-fg-warm-muted' : 'text-fg-warm'
                                     )}
                                   >
                                     {li + 1}. {lesson.title}
