@@ -1971,8 +1971,7 @@ const AppCourseDetail = () => {
                     const nextDate = new Date(nextSession.session_date);
                     const isTodayNext = isSessionToday(nextSession.session_date);
                     return (
-                      <Card className="rounded-2xl border-0 shadow-ios bg-card-warm">
-                        <CardContent className="p-4">
+                      <div className="w-full">
                           <div className="flex items-center gap-2 mb-3 text-fg-warm">
                             <Clock className="h-4 w-4" />
                             <span className="text-sm font-semibold">
@@ -2060,8 +2059,7 @@ const AppCourseDetail = () => {
                               </span>
                             )}
                           </button>
-                        </CardContent>
-                      </Card>
+                      </div>
                     );
                   })()}
 
