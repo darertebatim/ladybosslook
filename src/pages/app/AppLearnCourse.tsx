@@ -101,7 +101,7 @@ export default function AppLearnCourse() {
             <Loader2 className="h-6 w-6 animate-spin text-brand" />
           </div>
         ) : (
-          <div className="space-y-4 lg:space-y-0 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-6 lg:items-start">
+          <div className="space-y-4 lg:space-y-0 lg:grid lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_360px] lg:gap-6 lg:items-start">
             <div className="min-w-0 space-y-4 lg:sticky lg:top-4">
             {/* Course hero */}
             <div className="bg-card-warm shadow-card-warm rounded-3xl overflow-hidden">

@@ -271,7 +271,7 @@ export default function AppLearnLesson() {
     <button
       onClick={() => setListOpen(true)}
       aria-label="All lessons"
-      className="w-full flex items-center justify-center gap-1.5 rounded-full bg-background text-fg-warm shadow-ios px-3 min-h-[52px] text-sm font-medium active:scale-[0.98] transition-transform"
+      className="lg:hidden w-full flex items-center justify-center gap-1.5 rounded-full bg-background text-fg-warm shadow-ios px-3 min-h-[52px] text-sm font-medium active:scale-[0.98] transition-transform"
     >
       <List className="h-4 w-4" /> Lessons
     </button>
@@ -293,6 +293,54 @@ export default function AppLearnLesson() {
         Next <ChevronRight className="h-4 w-4" />
       </button>
     </div>
+  );
+
+  const lessonList = (
+          <div className="space-y-4 pt-1 pb-2">
+            {content?.modules.map((mod) => {
+              const lessons = content.lessons.filter((l) => l.module_id === mod.id);
+              if (!lessons.length) return null;
+              return (
+                <div key={mod.id} className="space-y-1.5">
+                  <p className="text-xs font-semibold text-fg-warm-muted px-1 uppercase tracking-wide">{mod.title}</p>
+                  {lessons.map((l) => {
+                    const lDone = progress?.has(l.id);
+                    const lLock = lockOf(l);
+                    const active = l.id === lessonId;
+                    const LIcon = LESSON_ICONS[l.lesson_type] || Play;
+                    return (
+                      <button
+                        key={l.id}
+                        aria-current={active ? "step" : undefined}
+                        disabled={!!lLock}
+                        onClick={() => goTo(l)}
+                        className={cn(
+                          'w-full flex items-center gap-3 p-3 rounded-2xl text-left min-h-[48px] transition-all',
+                          active ? 'bg-peach shadow-ios' : 'bg-card-warm shadow-card-warm',
+                          lLock && 'opacity-60'
+                        )}
+                      >
+                        <div className={cn(
+                          'w-8 h-8 rounded-full flex items-center justify-center shrink-0',
+                          lDone ? 'bg-brand' : 'bg-peach'
+                        )}>
+                          {lLock ? <Lock className="h-4 w-4 text-fg-warm-muted" />
+                            : lDone ? <Check className="h-4 w-4 text-white" />
+                            : <LIcon className="h-4 w-4 text-brand" />}
+                        </div>
+                        <span className="flex-1 min-w-0">
+                          <span className="block text-sm font-medium text-fg-warm leading-snug line-clamp-2 break-words">{l.title}</span>
+                          {lLock && (
+                            <span className="block text-xs text-fg-warm-muted">{lLock.label}</span>
+                          )}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              );
+            })}
+          </div>
   );
 
   return (
@@ -319,7 +367,8 @@ export default function AppLearnLesson() {
         }
       />
 
-      <div className="px-4 py-4 space-y-4">
+      <div className="px-4 py-4 lg:px-8 lg:max-w-7xl lg:mx-auto lg:grid lg:grid-cols-[minmax(0,1fr)_320px] xl:grid-cols-[minmax(0,1fr)_360px] lg:gap-6 lg:items-start">
+        <div className="min-w-0 space-y-4">
         {unlockAt ? (
           <div className="bg-card-warm shadow-card-warm rounded-3xl p-8 text-center space-y-3">
             <div className="mx-auto w-14 h-14 rounded-full bg-peach flex items-center justify-center">
@@ -414,6 +463,11 @@ export default function AppLearnLesson() {
             <p className="text-sm text-fg-warm-muted">You finished every lesson in {course?.title}.</p>
           </div>
         )}
+        </div>
+        <aside aria-label="Modules and Lessons" className="hidden lg:block min-w-0 lg:sticky lg:top-4">
+          <h3 className="font-bold text-fg-warm px-1 mb-3">Modules and Lessons</h3>
+          {lessonList}
+        </aside>
       </div>
 
       {/* All lessons sheet */}
@@ -425,50 +479,7 @@ export default function AppLearnLesson() {
           <SheetHeader className="text-left space-y-0 pb-2">
             <SheetTitle className="text-fg-warm text-lg font-bold pr-10">All lessons</SheetTitle>
           </SheetHeader>
-          <div className="space-y-4 pt-1 pb-2">
-            {content?.modules.map((mod) => {
-              const lessons = content.lessons.filter((l) => l.module_id === mod.id);
-              if (!lessons.length) return null;
-              return (
-                <div key={mod.id} className="space-y-1.5">
-                  <p className="text-xs font-semibold text-fg-warm-muted px-1 uppercase tracking-wide">{mod.title}</p>
-                  {lessons.map((l) => {
-                    const lDone = progress?.has(l.id);
-                    const lLock = lockOf(l);
-                    const active = l.id === lessonId;
-                    const LIcon = LESSON_ICONS[l.lesson_type] || Play;
-                    return (
-                      <button
-                        key={l.id}
-                        disabled={!!lLock}
-                        onClick={() => goTo(l)}
-                        className={cn(
-                          'w-full flex items-center gap-3 p-3 rounded-2xl text-left min-h-[48px] transition-all',
-                          active ? 'bg-peach shadow-ios' : 'bg-card-warm shadow-card-warm',
-                          lLock && 'opacity-60'
-                        )}
-                      >
-                        <div className={cn(
-                          'w-8 h-8 rounded-full flex items-center justify-center shrink-0',
-                          lDone ? 'bg-brand' : 'bg-peach'
-                        )}>
-                          {lLock ? <Lock className="h-4 w-4 text-fg-warm-muted" />
-                            : lDone ? <Check className="h-4 w-4 text-white" />
-                            : <LIcon className="h-4 w-4 text-brand" />}
-                        </div>
-                        <span className="flex-1 min-w-0">
-                          <span className="block text-sm font-medium text-fg-warm leading-snug line-clamp-2 break-words">{l.title}</span>
-                          {lLock && (
-                            <span className="block text-xs text-fg-warm-muted">{lLock.label}</span>
-                          )}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-              );
-            })}
-          </div>
+          {lessonList}
         </SheetContent>
       </Sheet>
     </div>
