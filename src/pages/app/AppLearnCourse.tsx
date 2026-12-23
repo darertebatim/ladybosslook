@@ -95,13 +95,14 @@ export default function AppLearnCourse() {
         onBack={() => navigate(returnTo)}
       />
 
-      <div className="px-4 py-4 space-y-4">
+      <div className="px-4 py-4 space-y-4 lg:px-8 lg:max-w-7xl lg:mx-auto">
         {isLoading ? (
           <div className="flex justify-center py-16">
             <Loader2 className="h-6 w-6 animate-spin text-brand" />
           </div>
         ) : (
-          <>
+          <div className="space-y-4 lg:space-y-0 lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-6 lg:items-start">
+            <div className="min-w-0 space-y-4 lg:sticky lg:top-4">
             {/* Course hero */}
             <div className="bg-card-warm shadow-card-warm rounded-3xl overflow-hidden">
               {course?.cover_image_url ? (
@@ -180,6 +181,9 @@ export default function AppLearnCourse() {
               </div>
             )}
 
+            </div>
+
+            <section aria-label="Modules and Lessons" className="min-w-0">
             {total === 0 ? (
               <div className="bg-card-warm shadow-card-warm rounded-3xl p-8 text-center space-y-3">
                 <div className="mx-auto w-14 h-14 rounded-full bg-peach flex items-center justify-center">
@@ -283,7 +287,8 @@ export default function AppLearnCourse() {
                 })}
               </div>
             )}
-          </>
+            </section>
+          </div>
         )}
       </div>
 
