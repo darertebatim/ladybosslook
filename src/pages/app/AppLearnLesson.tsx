@@ -267,6 +267,15 @@ export default function AppLearnLesson() {
 
   const Icon = LESSON_ICONS[lesson.lesson_type] || Play;
   const attachments = Array.isArray(lesson.attachments) ? lesson.attachments : [];
+  const lessonsButton = (
+    <button
+      onClick={() => setListOpen(true)}
+      aria-label="All lessons"
+      className="shrink-0 flex items-center justify-center gap-1.5 rounded-full bg-background text-fg-warm shadow-ios px-3 min-h-[52px] text-sm font-medium active:scale-[0.98] transition-transform"
+    >
+      <List className="h-4 w-4" /> Lessons
+    </button>
+  );
   const lessonNavigation = (
     <div className="flex items-center gap-3">
       <button
@@ -293,15 +302,6 @@ export default function AppLearnLesson() {
         back
         backStyle="plain"
         onBack={backToCourse}
-        right={
-          <button
-            onClick={() => setListOpen(true)}
-            aria-label="All lessons"
-            className="w-10 h-10 rounded-full bg-white text-brand shadow-ios flex items-center justify-center active:scale-95 transition-transform"
-          >
-            <List className="h-5 w-5" />
-          </button>
-        }
         subRow={
           <div className="flex items-center gap-2 w-full">
             <div className="h-1.5 flex-1 rounded-full bg-peach overflow-hidden">
@@ -345,21 +345,24 @@ export default function AppLearnLesson() {
 
             {renderMedia()}
 
-            <button
-              onClick={handleComplete}
-              disabled={setComplete.isPending}
-              className={cn(
-                'w-full flex items-center justify-center gap-2 rounded-full font-semibold shadow-ios min-h-[52px] active:scale-[0.98] transition-transform',
-                isDone ? 'bg-peach text-fg-warm' : 'bg-brand text-white'
-              )}
-            >
-              {setComplete.isPending ? (
-                <Loader2 className="h-4 w-4 animate-spin" />
-              ) : (
-                <Check className={cn('h-4 w-4', isDone && 'text-brand')} />
-              )}
-              {isDone ? 'Completed — tap to undo' : next ? 'Complete & continue' : 'Mark as complete'}
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={handleComplete}
+                disabled={setComplete.isPending}
+                className={cn(
+                  'flex-1 min-w-0 flex items-center justify-center gap-1.5 px-3 py-2 rounded-full text-sm font-semibold shadow-ios min-h-[52px] active:scale-[0.98] transition-transform',
+                  isDone ? 'bg-peach text-fg-warm' : 'bg-brand text-white'
+                )}
+              >
+                {setComplete.isPending ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Check className={cn('h-4 w-4', isDone && 'text-brand')} />
+                )}
+                {isDone ? 'Completed — tap to undo' : next ? 'Complete & continue' : 'Mark as complete'}
+              </button>
+              {lessonsButton}
+            </div>
 
             {lessonNavigation}
 
@@ -396,7 +399,12 @@ export default function AppLearnLesson() {
           </div>
         )}
 
-        {unlockAt && lessonNavigation}
+        {unlockAt && (
+          <div className="space-y-3">
+            <div className="flex justify-end">{lessonsButton}</div>
+            {lessonNavigation}
+          </div>
+        )}
 
         {doneCount >= total && total > 0 && (
           <div className="bg-mint rounded-3xl p-6 text-center space-y-2">
