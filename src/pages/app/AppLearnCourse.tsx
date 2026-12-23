@@ -243,6 +243,8 @@ export default function AppLearnCourse() {
                                   isCurrent ? 'bg-peach shadow-ios' : 'bg-background'
                                 )}
                               >
+                                <div className="flex shrink-0 flex-col items-center gap-1">
+                                  <span className="text-xs font-medium text-brand">{flatLessons.findIndex((l) => l.id === lesson.id) + 1}</span>
                                 <div className={cn(
                                   'w-8 h-8 rounded-full flex items-center justify-center shrink-0',
                                   isDone ? 'bg-brand' : isCurrent ? 'bg-white' : 'bg-peach'
@@ -255,6 +257,7 @@ export default function AppLearnCourse() {
                                     <Icon className="h-4 w-4 text-brand" />
                                   )}
                                 </div>
+                                </div>
                                 <span className="flex-1 min-w-0">
                                   <span
                                     className={cn(
@@ -262,7 +265,7 @@ export default function AppLearnCourse() {
                                       isDone ? 'text-fg-warm-muted' : 'text-fg-warm'
                                     )}
                                   >
-                                    {flatLessons.findIndex((l) => l.id === lesson.id) + 1}. {lesson.title}
+                                    {lesson.title}
                                   </span>
                                   <span className="flex items-center gap-2 text-xs text-fg-warm-muted">
                                     {unlockAt ? (

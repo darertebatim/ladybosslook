@@ -320,6 +320,8 @@ export default function AppLearnLesson() {
                           lLock && 'opacity-60'
                         )}
                       >
+                        <div className="flex shrink-0 flex-col items-center gap-1">
+                          <span className="text-xs font-medium text-brand">{flatLessons.findIndex((lesson) => lesson.id === l.id) + 1}</span>
                         <div className={cn(
                           'w-8 h-8 rounded-full flex items-center justify-center shrink-0',
                           lDone ? 'bg-brand' : 'bg-peach'
@@ -328,8 +330,9 @@ export default function AppLearnLesson() {
                             : lDone ? <Check className="h-4 w-4 text-white" />
                             : <LIcon className="h-4 w-4 text-brand" />}
                         </div>
+                        </div>
                         <span className="flex-1 min-w-0">
-                          <span className="block text-sm font-medium text-fg-warm leading-snug line-clamp-2 break-words">{flatLessons.findIndex((lesson) => lesson.id === l.id) + 1}. {l.title}</span>
+                          <span className="block text-sm font-medium text-fg-warm leading-snug line-clamp-2 break-words">{l.title}</span>
                           {lLock && (
                             <span className="block text-xs text-fg-warm-muted">{lLock.label}</span>
                           )}
