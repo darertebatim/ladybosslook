@@ -271,7 +271,7 @@ export default function AppLearnLesson() {
     <button
       onClick={() => setListOpen(true)}
       aria-label="All lessons"
-      className="shrink-0 flex items-center justify-center gap-1.5 rounded-full bg-background text-fg-warm shadow-ios px-3 min-h-[52px] text-sm font-medium active:scale-[0.98] transition-transform"
+      className="w-full flex items-center justify-center gap-1.5 rounded-full bg-background text-fg-warm shadow-ios px-3 min-h-[52px] text-sm font-medium active:scale-[0.98] transition-transform"
     >
       <List className="h-4 w-4" /> Lessons
     </button>
@@ -347,12 +347,11 @@ export default function AppLearnLesson() {
 
             {renderMedia()}
 
-            <div className="flex items-center gap-2">
               <button
                 onClick={handleComplete}
                 disabled={setComplete.isPending}
                 className={cn(
-                  'flex-1 min-w-0 flex items-center justify-center gap-1.5 px-3 py-2 rounded-full text-sm font-semibold shadow-ios min-h-[52px] active:scale-[0.98] transition-transform',
+                  'w-full flex items-center justify-center gap-2 px-3 py-2 rounded-full font-semibold shadow-ios min-h-[52px] active:scale-[0.98] transition-transform',
                   isDone ? 'bg-peach text-fg-warm' : 'bg-brand text-white'
                 )}
               >
@@ -363,8 +362,6 @@ export default function AppLearnLesson() {
                 )}
                 {isDone ? 'Completed — tap to undo' : next ? 'Complete & continue' : 'Mark as complete'}
               </button>
-              {lessonsButton}
-            </div>
 
             {lessonNavigation}
 
@@ -397,6 +394,8 @@ export default function AppLearnLesson() {
                 ))}
               </div>
             )}
+
+            {lessonsButton}
 
           </div>
         )}
