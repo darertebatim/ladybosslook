@@ -4,7 +4,7 @@ import { useState, useRef, useEffect, useCallback } from 'react';
 import { Sheet, SheetContent } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { X, Loader2, ExternalLink, Gauge, SkipForward, Play } from 'lucide-react';
-import { detectVideoType, extractYouTubeId, extractVimeoId, getVideoPlatformLabel, isVerticalVideo } from '@/lib/videoUtils';
+import { detectVideoType, getMaskedYouTubeEmbedUrl, extractVimeoId, getVideoPlatformLabel, isVerticalVideo } from '@/lib/videoUtils';
 import { useNavigate } from 'react-router-dom';
 import { smartOpenUrl } from '@/lib/navigation-utils';
 import { AddedToRoutineButton } from '@/components/app/AddedToRoutineButton';
@@ -112,15 +112,7 @@ export function AppVideoPlayer({ isOpen, onClose, url, title, description, isVer
 
   const getEmbedUrl = (): string | null => {
     if (videoType === 'youtube') {
-      const id = extractYouTubeId(url);
-      if (!id) return null;
-      const params = new URLSearchParams({
-        autoplay: '1',
-        playsinline: '1',
-        rel: '0',
-        modestbranding: '1',
-      });
-      return `https://www.youtube.com/embed/${id}?${params.toString()}`;
+      return getMaskedYouTubeEmbedUrl(url);
     }
     if (videoType === 'vimeo') {
       const id = extractVimeoId(url);
@@ -228,15 +220,16 @@ export function AppVideoPlayer({ isOpen, onClose, url, title, description, isVer
             </div>
           )}
           <div className={vertical
-            ? "aspect-[9/16] max-h-[75vh] w-auto mx-auto rounded-xl overflow-hidden"
-            : "aspect-video w-full rounded-xl overflow-hidden"
+            ? "relative aspect-[9/16] max-h-[75vh] w-auto mx-auto rounded-xl overflow-hidden"
+            : "relative aspect-video w-full rounded-xl overflow-hidden"
           }>
             <TrackedIframe
               src={embedUrl}
               title={title || 'Video'}
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
               allowFullScreen
-              className="w-full h-full"
+              className={videoType === 'youtube' ? 'absolute left-0 top-[-60px] w-full' : 'w-full h-full'}
+              style={videoType === 'youtube' ? { height: 'calc(100% + 120px)' } : undefined}
               onLoad={() => setIsLoading(false)}
               onError={() => setHasError(true)}
             />

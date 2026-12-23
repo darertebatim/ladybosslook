@@ -2,7 +2,7 @@ import { TrackedIframe, TrackedVideo } from "@/components/TrackedIframe";
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Play, Pause, ExternalLink, Loader2, Headphones, FileText, RotateCcw, RotateCw } from 'lucide-react';
-import { detectVideoType, extractYouTubeId, extractVimeoId, extractGoogleDriveId, getVideoPlatformLabel, isVerticalVideo } from '@/lib/videoUtils';
+import { detectVideoType, getMaskedYouTubeEmbedUrl, extractVimeoId, extractGoogleDriveId, getVideoPlatformLabel, isVerticalVideo } from '@/lib/videoUtils';
 import { smartOpenUrl } from '@/lib/navigation-utils';
 import { cn } from '@/lib/utils';
 import { nextLessonAudioSpeed } from '@/lib/lessonAudioSpeed';
@@ -31,10 +31,7 @@ export function LessonVideo({
 
   const embedUrl = useMemo(() => {
     if (type === 'youtube') {
-      const id = extractYouTubeId(url);
-      return id
-        ? `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&playsinline=1&rel=0&modestbranding=1&iv_load_policy=3&color=white&disablekb=1`
-        : null;
+      return getMaskedYouTubeEmbedUrl(url);
     }
     if (type === 'vimeo') {
       const id = extractVimeoId(url);
@@ -96,10 +93,11 @@ export function LessonVideo({
           title={title || 'Video'}
           allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen"
           allowFullScreen
-          className="w-full h-full border-0"
+          className={type === 'youtube' ? 'absolute left-0 top-[-60px] w-full border-0' : 'w-full h-full border-0'}
+          style={type === 'youtube' ? { height: 'calc(100% + 120px)' } : undefined}
         />
       ) : (
-        <button onClick={start} className="absolute inset-0 active:opacity-90 transition-opacity">
+        <button onClick={start} aria-label="Play video" className="absolute inset-0 active:opacity-90 transition-opacity">
           {poster ? (
             <img src={poster} alt={title || ''} className="w-full h-full object-cover" />
           ) : (

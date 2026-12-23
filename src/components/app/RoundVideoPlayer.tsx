@@ -6,6 +6,7 @@ import {
   extractYouTubeId,
   extractVimeoId,
   getVideoEmbedUrl,
+  getMaskedYouTubeEmbedUrl,
 } from "@/lib/videoUtils";
 
 interface RoundVideoPlayerProps {
@@ -32,7 +33,7 @@ export function RoundVideoPlayer({ url, title, posterUrl }: RoundVideoPlayerProp
     null;
 
   const embedUrl = youtubeId
-    ? `https://www.youtube.com/embed/${youtubeId}?autoplay=1&rel=0&modestbranding=1&playsinline=1`
+    ? getMaskedYouTubeEmbedUrl(url)
     : vimeoId
       ? `https://player.vimeo.com/video/${vimeoId}?autoplay=1`
       : getVideoEmbedUrl(url, videoType, true);
@@ -57,7 +58,8 @@ export function RoundVideoPlayer({ url, title, posterUrl }: RoundVideoPlayerProp
               <TrackedIframe
                 src={embedUrl || url}
                 title={title || "Video"}
-                className="h-full w-full border-0"
+                className={youtubeId ? 'absolute left-0 top-[-60px] w-full border-0' : 'h-full w-full border-0'}
+                style={youtubeId ? { height: 'calc(100% + 120px)' } : undefined}
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen
               />
