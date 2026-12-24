@@ -21,7 +21,7 @@ export default function Forms() {
             <ProfileAnalysisManager />
           </TabsContent>
           <TabsContent value="invite">
-            <FormInvitesPanel formKey="profileanalyze" programSlug="smartig" submissionTable="profile_analysis_requests" />
+            <FormInvitesPanel formKey="profileanalyze" programSlug="casigads" submissionTable="profile_analysis_requests" />
           </TabsContent>
         </Tabs>
       </div>

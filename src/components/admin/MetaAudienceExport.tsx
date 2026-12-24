@@ -10,7 +10,6 @@ import { buildMetaAudienceRows } from '@/lib/metaAudienceCsv';
 
 const BUYER_PROGRAMS = [
   { key: 'buyers:casigads', slug: 'casigads', label: 'Customer Acquisition (buyers & students)' },
-  { key: 'buyers:smartig', slug: 'smartig', label: 'Smart IG (buyers & students)' },
 ];
 
 type Person = { email: string | null; name: string | null; city: string | null };

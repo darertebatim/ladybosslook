@@ -55,3 +55,5 @@
 
 - [x] Merge Smart IG purchases, legacy rounds, students and waitlist into Acquisition; preserved current Acquisition enrollments for 17 overlapping students.
 - [x] Verify merged totals, payment history, session links and existing Acquisition assignments: 291 orders, 323 enrollments, 7 rounds; all financial signatures and 311 original enrollments unchanged.
+
+- [x] Rechecked all Smart IG record references, moved its remaining audience targeting, removed duplicate tags/host metadata and deleted the retired catalog entry. Acquisition retains 291 payment records, 323 enrollments, 7 rounds and all 12 legacy sessions; financial and round signatures match the pre-merge snapshot. Updated profile-analysis invitation defaults and buyer export choices to Acquisition.
