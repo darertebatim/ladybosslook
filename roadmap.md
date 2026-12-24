@@ -52,3 +52,6 @@
 
 - [x] Audit 2027: ready-to-send offer panel in Lead Center (campaign + round, skipping Customer Acquisition buyers and linked emails), pre-filled email from the offer link, and a confirmation email after applying.
 - [ ] Verify the Audit 2027 send panel counts and a test email while signed in as admin — blocked by unavailable signed-in preview access.
+
+- [x] Merge Smart IG purchases, legacy rounds, students and waitlist into Acquisition; preserved current Acquisition enrollments for 17 overlapping students.
+- [x] Verify merged totals, payment history, session links and existing Acquisition assignments: 291 orders, 323 enrollments, 7 rounds; all financial signatures and 311 original enrollments unchanged.
