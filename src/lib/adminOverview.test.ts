@@ -1,0 +1,23 @@
+import { test } from 'node:test';
+import { strict as assert } from 'node:assert';
+import { overviewRange, leadCounts, revenueTotals, distinctStudents } from './adminOverview';
+
+test('dashboard separates webinar signups and non-webinar leads with normalized unique emails', () => {
+  const row = (email: string, source: string) => ({ email, source, submitted_at: '2026-12-27' });
+  assert.deepEqual(leadCounts([row(' A@x.com ', 'igfreewebinar_registration'), row('a@x.com','igfreewebinarali_registration'), row('b@x.com','audit2027_application'), row('b@x.com','igthree_video'), row('c@x.com','igads_gifts'), row('d@x.com','webhook_purchase'), row('e@x.com','powerfree_additional_email')]), { webinar: 1, other: 1 });
+});
+test('Acquisition and program totals count each student once across rounds', () => {
+  assert.deepEqual(distinctStudents([{ user_id:'a',program_slug:'casigads' },{ user_id:'a',program_slug:'casigads' },{ user_id:'b',program_slug:'casigads' },{ user_id:'a',program_slug:'ewc' }]), { casigads:2, ewc:1 });
+});
+test('revenue uses USD settlement and never treats unconverted foreign amounts as USD', () => {
+  const row = (currency: string, usd_amount: number | null, status = 'paid') => ({ currency, usd_amount, amount: 10000, status, created_at:'2026-12-27' });
+  assert.deepEqual(revenueTotals([row('usd',null),row('cad',7000),row('eur',null),row('usd',null,'pending')]), { revenue:170,payments:3,missing:1 });
+});
+test('date switcher uses inclusive local dates and equal-length previous periods', () => {
+  const now = new Date(2026,11,27,15);
+  const week = overviewRange('7d',now);
+  assert.equal(week.since,'2026-12-21'); assert.equal(week.until,'2026-12-27'); assert.equal(week.previousSince,'2026-12-14'); assert.equal(week.previousUntil,'2026-12-20');
+  assert.equal(overviewRange('month',now).since,'2026-12-01');
+  assert.equal(overviewRange('30d',now).since,'2026-11-28');
+  assert.equal(overviewRange('today',now).previousUntil,'2026-12-26');
+});

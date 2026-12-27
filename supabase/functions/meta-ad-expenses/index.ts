@@ -1,6 +1,7 @@
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors';
 import { createClient } from 'npm:@supabase/supabase-js@2';
-import { CampaignExpense, totalSpend, validDateRange } from './report.ts';
+import { z } from 'npm:zod@3';
+import { CampaignExpense, totalSpend, totalLeads, validDateRange } from './report.ts';
 
 const ACCOUNT_ID = '3293309414152068';
 const GATEWAY_URL = 'https://connector-gateway.lovable.dev/meta_ads/v26.0';
@@ -26,9 +27,11 @@ Deno.serve(async (req) => {
     });
     if (permissionError || !allowed) return json({ error: 'You do not have access to payments.' }, 403);
 
-    const { since, until, daily } = await req.json();
+    const parsed = z.object({ since: z.string(), until: z.string(), daily: z.boolean().optional(), dashboard: z.boolean().optional() }).safeParse(await req.json().catch(() => null));
+    if (!parsed.success) return json({ error: 'Choose valid report dates and options.' }, 400);
+    const { since, until, daily, dashboard } = parsed.data;
     if (!validDateRange(since, until)) return json({ error: 'Choose a valid start and end date.' }, 400);
-    const key = `${since}|${until}|${daily ? 'daily' : 'total'}`;
+    const key = `${since}|${until}|${daily ? 'daily' : 'total'}|${dashboard ? 'dashboard' : 'expenses'}`;
     const saved = cache.get(key);
     if (saved && saved.expires > Date.now()) return json(saved.data);
 
@@ -55,8 +58,8 @@ Deno.serve(async (req) => {
     let after: string | undefined;
     do {
       const page = await read(`act_${ACCOUNT_ID}/insights`, {
-        fields: daily ? 'campaign_id,campaign_name,adset_id,adset_name,spend,date_start,date_stop' : 'campaign_id,campaign_name,spend,date_start,date_stop',
-        level: daily ? 'adset' : 'campaign',
+        fields: dashboard ? 'campaign_id,campaign_name,spend,actions,date_start,date_stop' : daily ? 'campaign_id,campaign_name,adset_id,adset_name,spend,date_start,date_stop' : 'campaign_id,campaign_name,spend,date_start,date_stop',
+        level: daily && !dashboard ? 'adset' : 'campaign',
         time_range: JSON.stringify({ since, until }), limit: '500', ...(daily ? { time_increment: '1' } : {}), ...(after ? { after } : {}),
       });
       campaigns.push(...(page.data ?? []));
@@ -65,7 +68,7 @@ Deno.serve(async (req) => {
       after = next;
     } while (after);
     campaigns.sort((a, b) => Number(b.spend) - Number(a.spend));
-    const data = { account, campaigns, total: totalSpend(campaigns), since, until, fetchedAt: new Date().toISOString() };
+    const data = { account, campaigns, total: totalSpend(campaigns), ...(dashboard ? { leads: totalLeads(campaigns) } : {}), since, until, fetchedAt: new Date().toISOString() };
     for (const [cacheKey, entry] of cache) if (entry.expires <= Date.now()) cache.delete(cacheKey);
     cache.set(key, { expires: Date.now() + 15 * 60 * 1000, data });
     return json(data);

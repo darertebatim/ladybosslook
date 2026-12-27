@@ -2,6 +2,7 @@ export interface CampaignExpense {
   campaign_id: string;
   campaign_name: string;
   spend: string;
+  actions?: { action_type: string; value: string }[];
   date_start: string;
   date_stop: string;
 }
@@ -17,4 +18,8 @@ export function validDateRange(since: unknown, until: unknown): since is string 
 
 export function totalSpend(rows: CampaignExpense[]): number {
   return rows.reduce((sum, row) => sum + Math.round(Number(row.spend) * 100), 0) / 100;
+}
+// Meta's aggregate lead overlaps onsite/offsite aliases; never sum those together.
+export function totalLeads(rows: CampaignExpense[]): number {
+  return rows.reduce((sum, row) => sum + Number(row.actions?.find(action => action.action_type === 'lead')?.value ?? 0), 0);
 }

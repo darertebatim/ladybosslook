@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { useInactiveLeadCampaigns } from '@/hooks/useLeadCampaignStatus';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { LeadCampaignDirectory } from '@/components/admin/LeadCampaignDirectory';
@@ -35,7 +36,8 @@ const powerfree = LEAD_CAMPAIGNS.find((c) => c.key === 'powerfree');
 const igAdsRoundSources = [igads, aliagads].flatMap((c) => (c ? [c.regSource, ...c.extraSources] : []));
 
 export default function LeadCenter() {
-  const [tab, setTab] = useState('campaigns');
+  const [searchParams] = useSearchParams();
+  const [tab, setTab] = useState(() => searchParams.get('tab') === 'audit2027' ? 'audit2027' : 'campaigns');
   const { inactive } = useInactiveLeadCampaigns();
   const show = (key: string) => !inactive.includes(key);
   const campaignTabKeys = ['sixtraps', 'smartinsta', 'igads', 'igfreewebinar', 'igfreewebinarali', 'aliagads', 'customerwithigads', 'igthree', 'igadsin', 'audit2027', 'assertive', 'startads', 'powerfree'];
