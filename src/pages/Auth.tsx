@@ -16,6 +16,7 @@ import { useKeyboard } from '@/hooks/useKeyboard';
 import { Capacitor } from '@capacitor/core';
 import { Analytics } from '@/lib/firebaseAnalytics';
 import { getPasswordResetRedirectUrl, sanitizeRedirectPath } from '@/lib/authRedirect';
+import { isValidEmail, resolveAuthMode } from '@/lib/authEmailStep';
 
 
 export default function Auth() {
@@ -32,6 +33,11 @@ export default function Auth() {
   const [oauthLoading, setOauthLoading] = useState<'google' | 'apple' | null>(null);
   const [resetSentTo, setResetSentTo] = useState<string | null>(null);
   const [resendIn, setResendIn] = useState(0);
+  // Email-first flow: ask for the email before any password field, then show
+  // Sign in for an email that already has an account, or Create account for a new one.
+  const [emailStep, setEmailStep] = useState(true);
+  const [checkingEmail, setCheckingEmail] = useState(false);
+  const [socialOnlyEmail, setSocialOnlyEmail] = useState(false);
   const { signIn, signUp, signInWithGoogle, signInWithApple, user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -141,11 +147,22 @@ export default function Auth() {
           : await signUp(email, password);
 
         if (error) {
-          toast({
-            variant: "destructive",
-            title: "Authentication Error",
-            description: error.message,
-          });
+          if (!isLogin && /already registered|already exists/i.test(error.message)) {
+            // The email index missed this account — fall back to signing in
+            // instead of showing a dead-end error.
+            setIsLogin(true);
+            setSocialOnlyEmail(false);
+            toast({
+              title: "You already have an account",
+              description: "Enter your password to sign in.",
+            });
+          } else {
+            toast({
+              variant: "destructive",
+              title: "Authentication Error",
+              description: error.message,
+            });
+          }
         } else if (!isLogin) {
           Analytics.signupCompleted('email');
           toast({
@@ -202,9 +219,60 @@ export default function Auth() {
   };
 
   const handleBack = () => {
+    if (isForgotPassword) {
+      setIsForgotPassword(false);
+      setResetSentTo(null);
+      return;
+    }
+    if (showEmailForm && !emailStep) {
+      setEmailStep(true);
+      setSocialOnlyEmail(false);
+      return;
+    }
     if (showEmailForm) {
       setShowEmailForm(false);
       setIsForgotPassword(false);
+    }
+  };
+
+  // Ask whether this email already has an account, then show the matching form.
+  // If the check fails we fall back to the combined form so nobody gets stuck.
+  const handleEmailContinue = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const clean = email.trim().toLowerCase();
+
+    if (!isValidEmail(clean)) {
+      toast({
+        variant: 'destructive',
+        title: 'Check your email',
+        description: 'Please enter a valid email address.',
+      });
+      return;
+    }
+
+    setEmail(clean);
+    setCheckingEmail(true);
+
+    try {
+      const { data, error } = await supabase.functions.invoke('check-account-exists', {
+        body: { email: clean },
+      });
+
+      const { mode, socialOnly } = resolveAuthMode(
+        error || !data ? null : (data as { exists?: boolean; hasPassword?: boolean }),
+      );
+
+      if (mode !== 'unknown') {
+        setIsLogin(mode === 'login');
+        setSocialOnlyEmail(socialOnly);
+      } else {
+        setSocialOnlyEmail(false);
+      }
+    } catch {
+      setSocialOnlyEmail(false);
+    } finally {
+      setCheckingEmail(false);
+      setEmailStep(false);
     }
   };
 
@@ -312,7 +380,9 @@ export default function Auth() {
                 <h1 className="text-[26px] leading-[1.15] font-bold tracking-tight text-[#1a1f3d]">
                   {isForgotPassword
                     ? 'Reset your password'
-                    : (isLogin ? 'Sign in with email' : 'Create your account')}
+                    : emailStep
+                      ? "What's your email?"
+                      : (isLogin ? 'Welcome back!' : 'Create your account')}
                 </h1>
               )}
               {!showEmailForm && !isForgotPassword && (
@@ -324,7 +394,9 @@ export default function Auth() {
                 <p className="text-[14px] text-[#1a1f3d]/65 max-w-[30ch] mx-auto leading-relaxed">
                   {isForgotPassword
                     ? 'Enter your email to receive a password reset link.'
-                    : (isLogin ? 'Enter your credentials to continue.' : '')}
+                    : emailStep
+                      ? "We'll take you to the right place — sign in if you already have an account."
+                      : (isLogin ? 'Enter your password to continue.' : 'Choose a password to get started.')}
                 </p>
               )}
             </div>
@@ -393,10 +465,10 @@ export default function Auth() {
                   </span>
                 </Button>
               </div>
-            ) : (
-              /* Email Form — frosted card like the teach planner card */
+            ) : emailStep && !isForgotPassword ? (
+              /* Email step — one box first; we decide sign in vs create account after */
               <form
-                onSubmit={handleSubmit}
+                onSubmit={handleEmailContinue}
                 className="space-y-4 bg-white/80 backdrop-blur-xl rounded-3xl p-5 shadow-[0_24px_70px_-20px_rgba(26,31,61,0.25)] border border-white/70"
               >
                 <div className="space-y-2">
@@ -404,6 +476,8 @@ export default function Auth() {
                   <Input
                     id="email"
                     type="email"
+                    inputMode="email"
+                    autoComplete="email"
                     placeholder="Enter your email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
@@ -415,6 +489,31 @@ export default function Auth() {
                     required
                     className="h-12 rounded-2xl bg-white border-transparent text-[#1a1f3d] placeholder:text-[#1a1f3d]/35"
                   />
+                </div>
+                <Button
+                  type="submit"
+                  className="w-full h-[52px] rounded-full font-semibold text-[16px] bg-[#1a1f3d] active:bg-[#1a1f3d]/90 text-white shadow-[0_12px_30px_-12px_rgba(26,31,61,0.6)]"
+                  disabled={checkingEmail}
+                >
+                  {checkingEmail ? 'Checking...' : 'Continue'}
+                </Button>
+              </form>
+            ) : (
+              /* Email Form — frosted card like the teach planner card */
+              <form
+                onSubmit={handleSubmit}
+                className="space-y-4 bg-white/80 backdrop-blur-xl rounded-3xl p-5 shadow-[0_24px_70px_-20px_rgba(26,31,61,0.25)] border border-white/70"
+              >
+                <div className="flex items-center justify-between gap-3 rounded-2xl bg-white/70 px-4 py-3">
+                  <span className="text-[14px] font-semibold text-[#1a1f3d] truncate">{email}</span>
+                  <Button
+                    type="button"
+                    variant="link"
+                    onClick={() => setEmailStep(true)}
+                    className="text-[13px] font-bold text-[#B8590E] p-0 h-auto shrink-0"
+                  >
+                    Not you?
+                  </Button>
                 </div>
                 {!isForgotPassword && (
                   <div className="space-y-2">
@@ -454,6 +553,13 @@ export default function Auth() {
                     />
                   </div>
                 )}
+                {socialOnlyEmail && !isForgotPassword && (
+                  <p className="text-[12px] text-[#1a1f3d]/70 text-center leading-relaxed">
+                    This email signed up with Apple or Google, so it doesn't have a password yet.
+                    Go back and use "Continue with Apple" or "Continue with Google" instead.
+                  </p>
+                )}
+
                 <Button 
                   type="submit" 
                   className="w-full h-[52px] rounded-full font-semibold text-[16px] bg-[#1a1f3d] active:bg-[#1a1f3d]/90 text-white shadow-[0_12px_30px_-12px_rgba(26,31,61,0.6)]"
@@ -522,7 +628,7 @@ export default function Auth() {
             )}
 
             {/* Switch to login from email signup */}
-            {showEmailForm && !isForgotPassword && !isLogin && (
+            {showEmailForm && !emailStep && !isForgotPassword && !isLogin && (
               <div className="text-center pt-1">
                 <p className="text-[#1a1f3d] text-sm font-semibold">
                   Already have an account?{' '}
