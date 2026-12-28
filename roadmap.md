@@ -67,3 +67,5 @@
 
 - [x] Move Calendly out of Programs into its own admin page with searchable bookings, status/program/meeting filters and saved meeting actions; sample-data desktop/mobile checks and three rule tests pass.
 - [ ] Verify Calendly bookings and sync with real signed-in admin data — blocked by unavailable external Supabase preview session.
+- [x] Add Mark complete / Reopen client to 1:1 client cards with a collapsible Completed group; verified with mocked admin data.
+- [ ] Verify completing a real 1:1 client while signed in — blocked by unavailable signed-in preview access.
