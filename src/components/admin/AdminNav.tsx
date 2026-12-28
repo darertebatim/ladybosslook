@@ -1,4 +1,4 @@
-import { LayoutDashboard, Users, Music, Send, UserCog, CreditCard, Shield, LogOut, MessageCircle, Newspaper, Wrench, Bell, PanelLeftClose, PanelLeft, Sparkles, Palette, FlaskConical, Smartphone, Video, FileText, BookOpen, Brain, BarChart3, UserPlus, Route as RouteIcon, TagsIcon, Aperture, Magnet, Presentation, ClipboardList, Clapperboard, ChevronDown, Settings as SettingsIcon } from 'lucide-react';
+import { LayoutDashboard, Users, Music, Send, UserCog, CreditCard, Shield, LogOut, MessageCircle, Newspaper, Wrench, Bell, PanelLeftClose, PanelLeft, Sparkles, Palette, FlaskConical, Smartphone, Video, FileText, BookOpen, Brain, BarChart3, UserPlus, Route as RouteIcon, TagsIcon, Aperture, Magnet, Presentation, ClipboardList, Clapperboard, ChevronDown, CalendarDays, Settings as SettingsIcon } from 'lucide-react';
 import { NavLink } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
@@ -25,6 +25,7 @@ const menuItems: NavItem[] = [
   { title: 'Communications', url: '/admin/communications', icon: Send, pageSlug: 'communications' },
   { title: 'Lead Center', url: '/admin/leads', icon: Magnet, pageSlug: 'communications' },
   { title: 'Programs', url: '/admin/programs', icon: UserCog, pageSlug: 'programs' },
+  { title: 'Calendly', url: '/admin/calendly', icon: CalendarDays, pageSlug: 'programs' },
   { title: 'Forms', url: '/admin/forms', icon: ClipboardList, pageSlug: 'programs' },
   { title: 'Payments', url: '/admin/payments', icon: CreditCard, pageSlug: 'payments' },
   { title: 'Support', url: '/admin/support', icon: MessageCircle, pageSlug: 'support' },

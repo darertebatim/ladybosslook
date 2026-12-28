@@ -64,3 +64,6 @@
 - [ ] Verify the new Overview with real signed-in admin data — blocked by unavailable external Supabase preview session.
 
 - [x] Connect Google Calendar and mirror all upcoming group live sessions onto it, updating after session or round changes in Admin.
+
+- [x] Move Calendly out of Programs into its own admin page with searchable bookings, status/program/meeting filters and saved meeting actions; sample-data desktop/mobile checks and three rule tests pass.
+- [ ] Verify Calendly bookings and sync with real signed-in admin data — blocked by unavailable external Supabase preview session.

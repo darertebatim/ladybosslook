@@ -31,7 +31,7 @@ interface OneOnOneRound {
   first_session_duration: number | null;
 }
 
-export default function OneOnOneClientsManager() {
+export default function OneOnOneClientsManager({ showBookings = true }: { showBookings?: boolean }) {
   const qc = useQueryClient();
   const { toast } = useToast();
   const [openSessions, setOpenSessions] = useState<{
@@ -154,7 +154,7 @@ export default function OneOnOneClientsManager() {
   if (!rounds || rounds.length === 0) {
     return (
       <div className="space-y-4">
-        <OneOnOneBookingsPanel className="rounded-xl border bg-card p-4 space-y-2" />
+        {showBookings && <OneOnOneBookingsPanel className="rounded-xl border bg-card p-4 space-y-2" />}
         <Card>
           <CardContent className="py-12 text-center text-muted-foreground">
             No 1:1 clients yet. Mark a program as a 1:1 Service in the Program Catalog
@@ -172,7 +172,7 @@ export default function OneOnOneClientsManager() {
         Meet link (reused for every session with this client), then schedule sessions.
       </p>
 
-      <OneOnOneBookingsPanel className="rounded-xl border bg-card p-4 space-y-2" />
+      {showBookings && <OneOnOneBookingsPanel className="rounded-xl border bg-card p-4 space-y-2" />}
 
       {rounds.map((r) => {
         const profile = profiles?.find((p: any) => p.id === r.owner_user_id);
