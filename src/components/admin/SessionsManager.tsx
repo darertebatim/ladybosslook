@@ -28,6 +28,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useSessionComplete } from "@/hooks/useSessionComplete";
 import { SessionCompleteDialog } from "@/components/admin/SessionCompleteDialog";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { syncSessionsToGoogleCalendar } from "@/lib/googleCalendarSync";
 
 interface ProgramSession {
   id: string;
@@ -106,6 +107,7 @@ export const SessionsManager = ({
   const [previewSessions, setPreviewSessions] = useState<PreviewSession[]>([]);
   const [isPreviewMode, setIsPreviewMode] = useState(false);
   const [isSavingPreview, setIsSavingPreview] = useState(false);
+  const [isSyncingCalendar, setIsSyncingCalendar] = useState(false);
   const [editingPreviewId, setEditingPreviewId] = useState<string | null>(null);
 
   // Fetch sessions for this round
@@ -161,6 +163,7 @@ export const SessionsManager = ({
     onSuccess: async () => {
       queryClient.invalidateQueries({ queryKey: ["program-sessions", roundId] });
       toast.success(editingId ? "Session updated" : "Session created");
+      void syncSessionsToGoogleCalendar();
       resetForm();
       // Send push notification for new sessions (not edits)
       if (!editingId) {
@@ -184,6 +187,7 @@ export const SessionsManager = ({
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["program-sessions", roundId] });
       toast.success("Session deleted");
+      void syncSessionsToGoogleCalendar();
     },
     onError: (error: Error) => {
       toast.error(error.message);
@@ -286,6 +290,7 @@ export const SessionsManager = ({
 
       queryClient.invalidateQueries({ queryKey: ["program-sessions", roundId] });
       toast.success(`Saved ${sessionsToCreate.length} sessions`);
+      void syncSessionsToGoogleCalendar();
       
       // Send push notification to enrolled users
       await sendNewSessionsNotification(sessionsToCreate.length);
@@ -397,6 +402,22 @@ export const SessionsManager = ({
           </div>
         </div>
         <div className="flex gap-2">
+          <Button
+            variant="outline"
+            disabled={isSyncingCalendar}
+            onClick={async () => {
+              setIsSyncingCalendar(true);
+              await syncSessionsToGoogleCalendar(true);
+              setIsSyncingCalendar(false);
+            }}
+          >
+            {isSyncingCalendar ? (
+              <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+            ) : (
+              <Calendar className="h-4 w-4 mr-2" />
+            )}
+            Sync Google Calendar
+          </Button>
           <Button
             variant="outline"
             onClick={() => handleGenerate('daily')}

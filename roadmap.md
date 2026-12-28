@@ -62,3 +62,5 @@
 - [x] Add Meta leads alongside spend using the existing protected report; deployed, seven calculation tests pass, live Meta counter verified.
 
 - [ ] Verify the new Overview with real signed-in admin data — blocked by unavailable external Supabase preview session.
+
+- [x] Connect Google Calendar and mirror all upcoming group live sessions onto it, updating after session or round changes in Admin.

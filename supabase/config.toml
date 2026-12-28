@@ -297,3 +297,6 @@ verify_jwt = false
 
 [functions.send-audit-confirmation]
 verify_jwt = false
+
+[functions.sync-sessions-to-google-calendar]
+verify_jwt = false
