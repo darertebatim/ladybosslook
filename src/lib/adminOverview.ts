@@ -13,12 +13,13 @@ export function overviewRange(period: OverviewPeriod, now = new Date()) {
 // Signup sources only: interest, gifts, purchases and recovery-email rows are not registrations.
 export const WEBINAR_SIGNUP_SOURCES = ['sixtraps_registration', 'smartinsta_registration', 'igads_registration', 'aliagads_registration', 'igfreewebinar_registration', 'igfreewebinarali_registration', 'startads_registration', 'powerfree_registration', 'freelive'];
 const NON_LEAD_SOURCES = new Set(['igads_gifts', 'webhook_purchase', 'workshop_purchase', 'workshop_test', 'powerfree_additional_email', 'igads_additional_email', 'sixtraps_additional_email', 'smartinsta_additional_email']);
+const EXCLUDED_CAMPAIGN_SOURCES = new Set(['powerfree_registration', 'powerfree_waitlist', 'assertive_waitlist']);
 export interface OverviewLead { email: string | null; source: string | null; submitted_at: string }
 export function leadCounts(rows: OverviewLead[]) {
   const webinar = new Set<string>(), other = new Set<string>();
   for (const row of rows) {
     const email = row.email?.trim().toLowerCase();
-    if (!email || !row.source) continue;
+    if (!email || !row.source || EXCLUDED_CAMPAIGN_SOURCES.has(row.source)) continue;
     if (WEBINAR_SIGNUP_SOURCES.includes(row.source)) webinar.add(email);
     else if (!NON_LEAD_SOURCES.has(row.source) && !row.source.endsWith('_additional_email')) other.add(email);
   }

@@ -9,6 +9,15 @@ test('dashboard separates webinar signups and non-webinar leads with normalized 
 test('Acquisition and program totals count each student once across rounds', () => {
   assert.deepEqual(distinctStudents([{ user_id:'a',program_slug:'casigads' },{ user_id:'a',program_slug:'casigads' },{ user_id:'b',program_slug:'casigads' },{ user_id:'a',program_slug:'ewc' }]), { casigads:2, ewc:1 });
 });
+test('PowerFree registrations and waitlist never count as webinar signups or other leads', () => {
+  const row = (source: string) => ({ email: 'power@x.com', source, submitted_at: '2026-12-27' });
+  assert.deepEqual(leadCounts([row('powerfree_registration'), row('powerfree_waitlist'), row('powerfree_additional_email')]), { webinar: 0, other: 0 });
+});
+test('Assertive Expression video leads are excluded without excluding their other campaign signups', () => {
+  const row = (source: string) => ({ email: 'lead@x.com', source, submitted_at: '2026-12-27' });
+  assert.deepEqual(leadCounts([row('assertive_waitlist')]), { webinar: 0, other: 0 });
+  assert.deepEqual(leadCounts([row('assertive_waitlist'), row('igfreewebinar_registration'), row('audit2027_application')]), { webinar: 1, other: 1 });
+});
 test('revenue uses USD settlement and never treats unconverted foreign amounts as USD', () => {
   const row = (currency: string, usd_amount: number | null, status = 'paid') => ({ currency, usd_amount, amount: 10000, status, created_at:'2026-12-27' });
   assert.deepEqual(revenueTotals([row('usd',null),row('cad',7000),row('eur',null),row('usd',null,'pending')]), { revenue:170,payments:3,missing:1 });
