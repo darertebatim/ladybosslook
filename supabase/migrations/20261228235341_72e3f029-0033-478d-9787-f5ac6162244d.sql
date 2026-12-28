@@ -1,0 +1,1 @@
+ALTER POLICY "Public can view active rounds" ON public.program_rounds USING ((status = ANY (ARRAY['upcoming'::text, 'active'::text])) AND is_one_on_one = false);
