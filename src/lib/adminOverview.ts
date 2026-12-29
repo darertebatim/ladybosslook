@@ -1,13 +1,74 @@
-import { addDays, differenceInCalendarDays, startOfDay, startOfMonth } from 'date-fns';
+import { addDays, addMonths, differenceInCalendarDays, format, startOfDay, startOfMonth, startOfYear, subMonths, subYears } from 'date-fns';
 import { getLocalDateStr } from './localDate';
 
-export type OverviewPeriod = 'today' | '7d' | '30d' | 'month';
+export type OverviewPeriod = 'today' | '7d' | '30d' | 'month' | 'year' | 'all';
+
+// All-time reports include the complete recorded history of this business.
+const ALL_TIME_START = new Date(2000, 0, 1);
+
 export function overviewRange(period: OverviewPeriod, now = new Date()) {
   const end = startOfDay(now);
+  const tomorrow = addDays(end, 1);
+  if (period === 'all') {
+    const start = ALL_TIME_START;
+    return {
+      start, end: tomorrow, previousStart: start, previousEnd: start,
+      since: getLocalDateStr(start), until: getLocalDateStr(end),
+      previousSince: getLocalDateStr(start), previousUntil: getLocalDateStr(start),
+      hasPrevious: false, comparisonLabel: 'All recorded totals; no previous-period comparison',
+    };
+  }
+  if (period === 'year') {
+    const start = startOfYear(now);
+    const previousStart = startOfYear(subYears(now, 1));
+    const previousEnd = addDays(subYears(end, 1), 1);
+    return {
+      start, end: tomorrow, previousStart, previousEnd,
+      since: getLocalDateStr(start), until: getLocalDateStr(end),
+      previousSince: getLocalDateStr(previousStart), previousUntil: getLocalDateStr(addDays(previousEnd, -1)),
+      hasPrevious: true, comparisonLabel: 'Same elapsed period last year',
+    };
+  }
   const start = period === 'today' ? end : period === 'month' ? startOfMonth(now) : addDays(end, period === '7d' ? -6 : -29);
   const days = differenceInCalendarDays(end, start) + 1;
   const previousStart = addDays(start, -days);
-  return { start, end: addDays(end, 1), previousStart, previousEnd: start, since: getLocalDateStr(start), until: getLocalDateStr(end), previousSince: getLocalDateStr(previousStart), previousUntil: getLocalDateStr(addDays(start, -1)) };
+  return {
+    start, end: tomorrow, previousStart, previousEnd: start,
+    since: getLocalDateStr(start), until: getLocalDateStr(end),
+    previousSince: getLocalDateStr(previousStart), previousUntil: getLocalDateStr(addDays(start, -1)),
+    hasPrevious: true, comparisonLabel: `Previous ${days}-day period`,
+  };
+}
+
+export function isMonthKey(value: string | null): value is string {
+  if (!value || !/^\d{4}-(0[1-9]|1[0-2])$/.test(value)) return false;
+  const [year, month] = value.split('-').map(Number);
+  const date = new Date(year, month - 1, 1);
+  return date.getFullYear() === year && date.getMonth() === month - 1;
+}
+
+export function monthLabel(key: string) {
+  if (!isMonthKey(key)) return key;
+  const [year, month] = key.split('-').map(Number);
+  return format(new Date(year, month - 1, 1), 'MMMM yyyy');
+}
+
+export function overviewMonthOptions(now = new Date(), count = 24) {
+  return Array.from({ length: count }, (_, index) => {
+    const date = subMonths(startOfMonth(now), index);
+    const value = getLocalDateStr(date).slice(0, 7);
+    return { value, label: monthLabel(value) };
+  });
+}
+
+export function monthRange(key: string, now = new Date()) {
+  if (!isMonthKey(key)) throw new Error('Invalid month');
+  const [year, month] = key.split('-').map(Number);
+  const start = new Date(year, month - 1, 1);
+  const next = new Date(year, month, 1);
+  const currentMonth = getLocalDateStr(now).slice(0, 7);
+  const end = key === currentMonth ? addDays(startOfDay(now), 1) : next;
+  return { key, start, end, since: getLocalDateStr(start), until: getLocalDateStr(addDays(end, -1)) };
 }
 
 // Signup sources only: interest, gifts, purchases and recovery-email rows are not registrations.
@@ -31,10 +92,56 @@ export function revenueTotals(rows: OverviewOrder[]) {
   const missing = paid.filter(row => row.usd_amount == null && row.currency?.toLowerCase() !== 'usd');
   return { revenue: paid.reduce((sum, row) => sum + (row.usd_amount ?? (row.currency?.toLowerCase() === 'usd' ? row.amount : 0)), 0) / 100, payments: paid.length, missing: missing.length };
 }
+export interface OverviewEnrollment { user_id: string; program_slug: string | null; enrolled_at: string; status?: string }
 export function distinctStudents(rows: { user_id: string; program_slug: string | null }[]) {
   const byProgram: Record<string, Set<string>> = {};
   for (const row of rows) if (row.program_slug) (byProgram[row.program_slug] ??= new Set()).add(row.user_id);
   return Object.fromEntries(Object.entries(byProgram).map(([slug, users]) => [slug, users.size]));
+}
+export function countAcquisitionEnrollments(rows: OverviewEnrollment[], start: Date, end: Date) {
+  return new Set(rows.filter(row => row.program_slug === 'casigads' && new Date(row.enrolled_at) >= start && new Date(row.enrolled_at) < end).map(row => row.user_id)).size;
+}
+export interface OverviewMetaDay { date_start: string; spend: string }
+export interface OverviewTrendPoint { date: string; revenue: number; webinar: number; other: number; spend: number }
+export function buildOverviewTrend({ period, range, leads, orders, campaigns }: {
+  period: OverviewPeriod;
+  range: ReturnType<typeof overviewRange>;
+  leads: OverviewLead[];
+  orders: OverviewOrder[];
+  campaigns: OverviewMetaDay[];
+}): OverviewTrendPoint[] {
+  const monthly = period === 'year' || period === 'all';
+  if (!monthly) {
+    const points: OverviewTrendPoint[] = [];
+    for (let day = range.start; day < range.end; day = addDays(day, 1)) {
+      const date = getLocalDateStr(day);
+      const sameDay = (value: string) => getLocalDateStr(new Date(value)) === date;
+      const dayLeads = leadCounts(leads.filter(row => sameDay(row.submitted_at)));
+      points.push({ date: date.slice(5), revenue: revenueTotals(orders.filter(row => sameDay(row.created_at))).revenue, webinar: dayLeads.webinar, other: dayLeads.other, spend: campaigns.filter(row => row.date_start === date).reduce((sum, row) => sum + Number(row.spend), 0) });
+    }
+    return points;
+  }
+
+  const keys = new Set<string>();
+  if (period === 'year') {
+    for (let month = startOfMonth(range.start); month < range.end; month = addMonths(month, 1)) keys.add(getLocalDateStr(month).slice(0, 7));
+  } else {
+    for (const row of leads) keys.add(getLocalDateStr(new Date(row.submitted_at)).slice(0, 7));
+    for (const row of orders) keys.add(getLocalDateStr(new Date(row.created_at)).slice(0, 7));
+    for (const row of campaigns) keys.add(row.date_start.slice(0, 7));
+    keys.add(getLocalDateStr(addDays(range.end, -1)).slice(0, 7));
+  }
+  return [...keys].sort().map(key => {
+    const inMonth = (value: string) => getLocalDateStr(new Date(value)).slice(0, 7) === key;
+    const monthLeads = leadCounts(leads.filter(row => inMonth(row.submitted_at)));
+    return {
+      date: monthLabel(key),
+      revenue: revenueTotals(orders.filter(row => inMonth(row.created_at))).revenue,
+      webinar: monthLeads.webinar,
+      other: monthLeads.other,
+      spend: campaigns.filter(row => row.date_start.slice(0, 7) === key).reduce((sum, row) => sum + Number(row.spend), 0),
+    };
+  });
 }
 export function periodChange(current: number, previous: number) {
   if (!previous) return current ? 'New this period' : 'No change';

@@ -2,7 +2,20 @@ import { useQuery } from '@tanstack/react-query';
 import { FunctionsHttpError } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
-import { OverviewPeriod, overviewRange, leadCounts, revenueTotals, distinctStudents, OverviewLead, OverviewOrder } from '@/lib/adminOverview';
+import {
+  OverviewPeriod,
+  OverviewLead,
+  OverviewOrder,
+  OverviewEnrollment,
+  OverviewMetaDay,
+  overviewRange,
+  monthRange,
+  leadCounts,
+  revenueTotals,
+  distinctStudents,
+  countAcquisitionEnrollments,
+  buildOverviewTrend,
+} from '@/lib/adminOverview';
 import { getLocalDateStr } from '@/lib/localDate';
 import { addDays, startOfDay } from 'date-fns';
 
@@ -17,6 +30,26 @@ async function allRows<T>(makeQuery: () => any): Promise<T[]> {
   }
 }
 async function count(query: any) { const { count, error } = await query; if (error) throw error; return count ?? 0; }
+
+export interface MetaOverviewReport {
+  total: number;
+  leads: number;
+  campaigns: OverviewMetaDay[];
+  account: { currency: string; timezone_name: string };
+  fetchedAt: string;
+}
+async function readMetaReport(since: string, until: string, daily = true): Promise<MetaOverviewReport> {
+  const { data, error } = await supabase.functions.invoke('meta-ad-expenses', { body: { since, until, daily, dashboard: true } });
+  if (error) {
+    if (error instanceof FunctionsHttpError) {
+      const details = await error.context.json().catch(() => null);
+      throw new Error(details?.error ?? error.message);
+    }
+    throw error;
+  }
+  return data as MetaOverviewReport;
+}
+
 export function useAdminOverview(period: OverviewPeriod) {
   const { user, isAdmin, canAccessAdminPage } = useAuth();
   const range = overviewRange(period);
@@ -53,14 +86,10 @@ export function useAdminOverview(period: OverviewPeriod) {
     }, staleTime: 60_000,
   });
   const meta = useQuery({
-    queryKey: ['overview-meta', user?.id, range.since, range.until], enabled: !!user && canPayments, staleTime: 15 * 60_000, retry: false,
+    queryKey: ['overview-meta', user?.id, range.since, range.until, range.hasPrevious], enabled: !!user && canPayments, staleTime: 15 * 60_000, retry: false,
     queryFn: async () => {
-      const read = async (since: string, until: string) => {
-        const { data, error } = await supabase.functions.invoke('meta-ad-expenses', { body: { since, until, daily: true, dashboard: true } });
-        if (error) { if (error instanceof FunctionsHttpError) { const details = await error.context.json().catch(() => null); throw new Error(details?.error ?? error.message); } throw error; }
-        return data as { total: number; leads: number; campaigns: { date_start: string; spend: string }[]; account: { currency: string; timezone_name: string }; fetchedAt: string };
-      };
-      const [current, previous] = await Promise.all([read(range.since, range.until), read(range.previousSince, range.previousUntil)]);
+      const current = await readMetaReport(range.since, range.until);
+      const previous = range.hasPrevious ? await readMetaReport(range.previousSince, range.previousUntil) : null;
       return { current, previous };
     },
   });
@@ -69,13 +98,71 @@ export function useAdminOverview(period: OverviewPeriod) {
   const currentOrders = (finance.data ?? []).filter(row => new Date(row.created_at) >= range.start);
   const previousOrders = (finance.data ?? []).filter(row => new Date(row.created_at) < range.start);
   const enrollments = operations.data?.enrollments ?? [];
-  const acq = (start: Date, end: Date) => new Set(enrollments.filter(row => row.program_slug === 'casigads' && new Date(row.enrolled_at) >= start && new Date(row.enrolled_at) < end).map(row => row.user_id)).size;
-  const trend = [];
-  for (let day = range.start; day < range.end; day = addDays(day, 1)) {
-    const date = getLocalDateStr(day);
-    const sameDay = (value: string) => getLocalDateStr(new Date(value)) === date;
-    const dayLeads = leadCounts(currentLeads.filter(row => sameDay(row.submitted_at)));
-    trend.push({ date: date.slice(5), revenue: revenueTotals(currentOrders.filter(row => sameDay(row.created_at))).revenue, webinar: dayLeads.webinar, other: dayLeads.other, spend: meta.data?.current.campaigns.filter(row => row.date_start === date).reduce((sum, row) => sum + Number(row.spend), 0) ?? 0 });
-  }
-  return { range, isAdmin, canPayments, canReadOrders, canSupport, leads, finance, accounts, operations, meta, currentLeads: leadCounts(currentLeads), previousLeads: leadCounts(previousLeads), currentRevenue: revenueTotals(currentOrders), previousRevenue: revenueTotals(previousOrders), currentAcq: acq(range.start, range.end), previousAcq: acq(range.previousStart, range.start), trend };
+  const trend = buildOverviewTrend({ period, range, leads: currentLeads, orders: currentOrders, campaigns: meta.data?.current.campaigns ?? [] });
+  return {
+    range, isAdmin, canPayments, canReadOrders, canSupport, leads, finance, accounts, operations, meta,
+    currentLeads: leadCounts(currentLeads), previousLeads: leadCounts(previousLeads),
+    currentRevenue: revenueTotals(currentOrders), previousRevenue: revenueTotals(previousOrders),
+    currentAcq: countAcquisitionEnrollments(enrollments, range.start, range.end),
+    previousAcq: countAcquisitionEnrollments(enrollments, range.previousStart, range.start),
+    trend, trendGranularity: period === 'year' || period === 'all' ? 'monthly' : 'daily',
+  };
+}
+
+export function useAdminMonthComparison(firstMonth: string, secondMonth: string, enabled: boolean, enrollments: OverviewEnrollment[], operationsLoading = false) {
+  const { user, isAdmin, canAccessAdminPage } = useAuth();
+  const first = monthRange(firstMonth);
+  const second = monthRange(secondMonth);
+  const valid = firstMonth !== secondMonth;
+  const start = first.start < second.start ? first.start : second.start;
+  const end = first.end > second.end ? first.end : second.end;
+  const active = enabled && valid && !!user;
+  const canPayments = canAccessAdminPage('payments');
+  const canReadOrders = canPayments && (isAdmin || canAccessAdminPage('support'));
+  const canSupport = isAdmin || canAccessAdminPage('support');
+  const leads = useQuery({
+    queryKey: ['overview-compare-leads', user?.id, firstMonth, secondMonth], enabled: active && isAdmin,
+    queryFn: () => allRows<OverviewLead>(() => supabase.from('form_submissions').select('email,source,submitted_at').gte('submitted_at', start.toISOString()).lt('submitted_at', end.toISOString()).order('id')),
+  });
+  const finance = useQuery({
+    queryKey: ['overview-compare-revenue', user?.id, firstMonth, secondMonth], enabled: active && canReadOrders,
+    queryFn: () => allRows<OverviewOrder>(() => supabase.from('orders').select('amount,usd_amount,currency,status,created_at').gte('created_at', start.toISOString()).lt('created_at', end.toISOString()).order('id')),
+  });
+  const accounts = useQuery({
+    queryKey: ['overview-compare-accounts', user?.id, firstMonth, secondMonth], enabled: active && canSupport,
+    queryFn: async () => Promise.all([first, second].map(range => count(supabase.from('profiles').select('id', { count: 'exact', head: true }).gte('created_at', range.start.toISOString()).lt('created_at', range.end.toISOString())))),
+  });
+  const meta = useQuery({
+    queryKey: ['overview-compare-meta', user?.id, firstMonth, secondMonth], enabled: active && canPayments, staleTime: 15 * 60_000, retry: false,
+    queryFn: async () => {
+      const [firstReport, secondReport] = await Promise.all([readMetaReport(first.since, first.until, false), readMetaReport(second.since, second.until, false)]);
+      return { first: firstReport, second: secondReport };
+    },
+  });
+  const inRange = (value: string, range: ReturnType<typeof monthRange>) => {
+    const date = new Date(value);
+    return date >= range.start && date < range.end;
+  };
+  const metrics = (range: ReturnType<typeof monthRange>, index: 0 | 1) => {
+    const leadRows = (leads.data ?? []).filter(row => inRange(row.submitted_at, range));
+    const orderRows = (finance.data ?? []).filter(row => inRange(row.created_at, range));
+    const revenue = revenueTotals(orderRows);
+    const report = index === 0 ? meta.data?.first : meta.data?.second;
+    return {
+      revenue: revenue.revenue, payments: revenue.payments, missing: revenue.missing,
+      ...leadCounts(leadRows),
+      acquisition: countAcquisitionEnrollments(enrollments, range.start, range.end),
+      accounts: accounts.data?.[index] ?? 0,
+      metaSpend: report?.total ?? 0, metaLeads: report?.leads ?? 0,
+      currency: report?.account.currency ?? 'USD',
+    };
+  };
+  const queries = [leads, finance, accounts, meta];
+  return {
+    first, second, valid, isAdmin, canPayments, canReadOrders, canSupport,
+    firstMetrics: metrics(first, 0), secondMetrics: metrics(second, 1),
+    leads, finance, accounts, meta, queries,
+    isLoading: active && (leads.isLoading || finance.isLoading || accounts.isLoading || meta.isLoading || (isAdmin && operationsLoading)),
+    isError: active && (leads.isError || finance.isError || accounts.isError || meta.isError),
+  };
 }

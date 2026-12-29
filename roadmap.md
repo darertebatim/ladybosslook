@@ -60,6 +60,7 @@
 
 - [x] Replace Admin Overview with the approved simple dashboard, accurate counts and period comparisons; desktop/mobile sample-data checks pass.
 - [x] Add Meta leads alongside spend using the existing protected report; deployed, seven calculation tests pass, live Meta counter verified.
+- [x] Add This year, All time and Compare months to Admin Overview; calendar ranges, monthly trends and comparison rules have focused tests.
 
 - [ ] Verify the new Overview with real signed-in admin data — blocked by unavailable external Supabase preview session.
 

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { overviewRange, leadCounts, revenueTotals, distinctStudents } from './adminOverview';
+import { overviewRange, monthRange, overviewMonthOptions, buildOverviewTrend, leadCounts, revenueTotals, distinctStudents } from './adminOverview';
 
 test('dashboard separates webinar signups and non-webinar leads with normalized unique emails', () => {
   const row = (email: string, source: string) => ({ email, source, submitted_at: '2026-12-27' });
@@ -29,4 +29,41 @@ test('date switcher uses inclusive local dates and equal-length previous periods
   assert.equal(overviewRange('month',now).since,'2026-12-01');
   assert.equal(overviewRange('30d',now).since,'2026-11-28');
   assert.equal(overviewRange('today',now).previousUntil,'2026-12-26');
+});
+
+
+test('year and all-time ranges use calendar boundaries and honest comparisons', () => {
+  const now = new Date(2026, 11, 29, 15);
+  const year = overviewRange('year', now);
+  assert.equal(year.since, '2026-01-01');
+  assert.equal(year.until, '2026-12-29');
+  assert.equal(year.previousSince, '2025-01-01');
+  assert.equal(year.previousUntil, '2025-12-29');
+  assert.equal(year.hasPrevious, true);
+  const all = overviewRange('all', now);
+  assert.equal(all.until, '2026-12-29');
+  assert.equal(all.hasPrevious, false);
+});
+
+test('month comparison uses full past months and current month to date', () => {
+  const now = new Date(2026, 11, 29, 15);
+  assert.equal(monthRange('2026-11', now).since, '2026-11-01');
+  assert.equal(monthRange('2026-11', now).until, '2026-11-30');
+  assert.equal(monthRange('2026-12', now).until, '2026-12-29');
+  assert.deepEqual(overviewMonthOptions(now, 2).map(month => month.value), ['2026-12', '2026-11']);
+});
+
+test('year trend groups leads, revenue and Meta spend by calendar month', () => {
+  const now = new Date(2026, 11, 29, 15);
+  const points = buildOverviewTrend({
+    period: 'year', range: overviewRange('year', now),
+    leads: [{ email: 'a@x.com', source: 'igfreewebinar_registration', submitted_at: '2026-01-15T12:00:00Z' }, { email: 'a@x.com', source: 'igfreewebinarali_registration', submitted_at: '2026-01-16T12:00:00Z' }],
+    orders: [{ amount: 10000, usd_amount: 10000, currency: 'usd', status: 'paid', created_at: '2026-01-15T12:00:00Z' }],
+    campaigns: [{ date_start: '2026-01-15', spend: '25' }],
+  });
+  assert.equal(points.length, 12);
+  assert.equal(points[0].date, 'January 2026');
+  assert.equal(points[0].webinar, 1);
+  assert.equal(points[0].revenue, 100);
+  assert.equal(points[0].spend, 25);
 });
