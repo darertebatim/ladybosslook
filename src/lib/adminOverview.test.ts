@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import { strict as assert } from 'node:assert';
-import { overviewRange, monthRange, overviewMonthOptions, buildOverviewTrend, leadCounts, revenueTotals, distinctStudents } from './adminOverview';
+import { overviewRange, monthRange, customDateRange, comparisonDiff, overviewMonthOptions, buildOverviewTrend, leadCounts, revenueTotals, distinctStudents } from './adminOverview';
 
 test('dashboard separates webinar signups and non-webinar leads with normalized unique emails', () => {
   const row = (email: string, source: string) => ({ email, source, submitted_at: '2026-12-27' });
@@ -47,12 +47,34 @@ test('year and all-time ranges use calendar boundaries and honest comparisons', 
 
 test('month comparison uses full past months and current month to date', () => {
   const now = new Date(2026, 11, 29, 15);
-  assert.equal(monthRange('2026-11', now).since, '2026-11-01');
-  assert.equal(monthRange('2026-11', now).until, '2026-11-30');
-  assert.equal(monthRange('2026-12', now).until, '2026-12-29');
+  const nov = monthRange('2026-11', now);
+  const dec = monthRange('2026-12', now);
+  assert.equal(nov.since, '2026-11-01');
+  assert.equal(nov.until, '2026-11-30');
+  assert.equal(nov.isMonthToDate, false);
+  assert.equal(dec.until, '2026-12-29');
+  assert.equal(dec.isMonthToDate, true);
+  assert.match(dec.sublabel ?? '', /Month to date/);
   assert.deepEqual(overviewMonthOptions(now, 2).map(month => month.value), ['2026-12', '2026-11']);
 });
 
+test('custom date comparison validates order and formats day counts', () => {
+  assert.equal(customDateRange('2026-12-20', '2026-12-10'), null);
+  assert.equal(customDateRange('2026-02-30', '2026-03-01'), null);
+  const week = customDateRange('2026-12-01', '2026-12-07');
+  assert.ok(week);
+  assert.equal(week.since, '2026-12-01');
+  assert.equal(week.until, '2026-12-07');
+  assert.equal(week.sublabel, '7 days');
+  assert.equal(week.isMonthToDate, false);
+});
+
+test('comparison diff formats raw delta, percentage and direction', () => {
+  assert.deepEqual(comparisonDiff(150, 100, n => String(n)), { raw: '+50', percent: '+50.0%', direction: 'up' });
+  assert.deepEqual(comparisonDiff(80, 100, n => String(n)), { raw: '-20', percent: '-20.0%', direction: 'down' });
+  assert.deepEqual(comparisonDiff(10, 0, n => String(n)), { raw: '+10', percent: 'New', direction: 'up' });
+  assert.deepEqual(comparisonDiff(0, 0, n => String(n)), { raw: '0', percent: '0%', direction: 'flat' });
+});
 test('year trend groups leads, revenue and Meta spend by calendar month', () => {
   const now = new Date(2026, 11, 29, 15);
   const points = buildOverviewTrend({

@@ -53,6 +53,23 @@ export function monthLabel(key: string) {
   return format(new Date(year, month - 1, 1), 'MMMM yyyy');
 }
 
+export function isDateKey(value: string | null): value is string {
+  if (!value || !/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(value)) return false;
+  const [year, month, day] = value.split('-').map(Number);
+  const date = new Date(year, month - 1, day);
+  return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
+}
+
+export interface ComparisonRange {
+  label: string;
+  sublabel?: string;
+  start: Date;
+  end: Date;
+  since: string;
+  until: string;
+  isMonthToDate: boolean;
+}
+
 export function overviewMonthOptions(now = new Date(), count = 24) {
   return Array.from({ length: count }, (_, index) => {
     const date = subMonths(startOfMonth(now), index);
@@ -61,14 +78,60 @@ export function overviewMonthOptions(now = new Date(), count = 24) {
   });
 }
 
-export function monthRange(key: string, now = new Date()) {
+export function monthRange(key: string, now = new Date()): ComparisonRange & { key: string } {
   if (!isMonthKey(key)) throw new Error('Invalid month');
   const [year, month] = key.split('-').map(Number);
   const start = new Date(year, month - 1, 1);
   const next = new Date(year, month, 1);
   const currentMonth = getLocalDateStr(now).slice(0, 7);
-  const end = key === currentMonth ? addDays(startOfDay(now), 1) : next;
-  return { key, start, end, since: getLocalDateStr(start), until: getLocalDateStr(addDays(end, -1)) };
+  const isMonthToDate = key === currentMonth;
+  const end = isMonthToDate ? addDays(startOfDay(now), 1) : next;
+  const lastDay = addDays(end, -1);
+  return {
+    key,
+    label: monthLabel(key),
+    sublabel: isMonthToDate ? `${format(start, 'MMM d')} – ${format(lastDay, 'MMM d')} · Month to date` : undefined,
+    start,
+    end,
+    since: getLocalDateStr(start),
+    until: getLocalDateStr(lastDay),
+    isMonthToDate,
+  };
+}
+
+export function customDateRange(since: string, until: string): ComparisonRange | null {
+  if (!isDateKey(since) || !isDateKey(until)) return null;
+  const [y1, m1, d1] = since.split('-').map(Number);
+  const [y2, m2, d2] = until.split('-').map(Number);
+  const start = new Date(y1, m1 - 1, d1);
+  const endDay = new Date(y2, m2 - 1, d2);
+  if (start > endDay) return null;
+  const days = differenceInCalendarDays(endDay, start) + 1;
+  const sameYear = y1 === y2;
+  const label = since === until
+    ? format(start, 'MMM d, yyyy')
+    : sameYear
+      ? `${format(start, 'MMM d')} – ${format(endDay, 'MMM d, yyyy')}`
+      : `${format(start, 'MMM d, yyyy')} – ${format(endDay, 'MMM d, yyyy')}`;
+  return {
+    label,
+    sublabel: `${days} ${days === 1 ? 'day' : 'days'}`,
+    start,
+    end: addDays(endDay, 1),
+    since,
+    until,
+    isMonthToDate: false,
+  };
+}
+
+export function comparisonDiff(current: number, previous: number, formatValue: (n: number) => string) {
+  const delta = current - previous;
+  const direction: 'up' | 'down' | 'flat' = delta > 0 ? 'up' : delta < 0 ? 'down' : 'flat';
+  const raw = delta === 0 ? '0' : `${delta > 0 ? '+' : '-'}${formatValue(Math.abs(delta))}`;
+  const percent = !previous
+    ? (current ? 'New' : '0%')
+    : `${delta > 0 ? '+' : ''}${(((current - previous) / previous) * 100).toFixed(1)}%`;
+  return { raw, percent, direction };
 }
 
 // Signup sources only: interest, gifts, purchases and recovery-email rows are not registrations.

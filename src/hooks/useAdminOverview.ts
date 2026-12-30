@@ -8,8 +8,8 @@ import {
   OverviewOrder,
   OverviewEnrollment,
   OverviewMetaDay,
+  ComparisonRange,
   overviewRange,
-  monthRange,
   leadCounts,
   revenueTotals,
   distinctStudents,
@@ -109,60 +109,60 @@ export function useAdminOverview(period: OverviewPeriod) {
   };
 }
 
-export function useAdminMonthComparison(firstMonth: string, secondMonth: string, enabled: boolean, enrollments: OverviewEnrollment[], operationsLoading = false) {
+export function useAdminMonthComparison(first: ComparisonRange | null, second: ComparisonRange | null, enabled: boolean) {
   const { user, isAdmin, canAccessAdminPage } = useAuth();
-  const first = monthRange(firstMonth);
-  const second = monthRange(secondMonth);
-  const valid = firstMonth !== secondMonth;
-  const start = first.start < second.start ? first.start : second.start;
-  const end = first.end > second.end ? first.end : second.end;
+  const samePeriod = !!first && !!second && first.since === second.since && first.until === second.until;
+  const valid = !!first && !!second && !samePeriod;
+  const firstKey = first ? `${first.since}:${first.until}` : '';
+  const secondKey = second ? `${second.since}:${second.until}` : '';
   const active = enabled && valid && !!user;
   const canPayments = canAccessAdminPage('payments');
   const canReadOrders = canPayments && (isAdmin || canAccessAdminPage('support'));
   const canSupport = isAdmin || canAccessAdminPage('support');
   const leads = useQuery({
-    queryKey: ['overview-compare-leads', user?.id, firstMonth, secondMonth], enabled: active && isAdmin,
-    queryFn: () => allRows<OverviewLead>(() => supabase.from('form_submissions').select('email,source,submitted_at').gte('submitted_at', start.toISOString()).lt('submitted_at', end.toISOString()).order('id')),
+    queryKey: ['overview-compare-leads', user?.id, firstKey, secondKey], enabled: active && isAdmin,
+    queryFn: async () => Promise.all([first!, second!].map(range => allRows<OverviewLead>(() => supabase.from('form_submissions').select('email,source,submitted_at').gte('submitted_at', range.start.toISOString()).lt('submitted_at', range.end.toISOString()).order('id')))),
   });
   const finance = useQuery({
-    queryKey: ['overview-compare-revenue', user?.id, firstMonth, secondMonth], enabled: active && canReadOrders,
-    queryFn: () => allRows<OverviewOrder>(() => supabase.from('orders').select('amount,usd_amount,currency,status,created_at').gte('created_at', start.toISOString()).lt('created_at', end.toISOString()).order('id')),
+    queryKey: ['overview-compare-revenue', user?.id, firstKey, secondKey], enabled: active && canReadOrders,
+    queryFn: async () => Promise.all([first!, second!].map(range => allRows<OverviewOrder>(() => supabase.from('orders').select('amount,usd_amount,currency,status,created_at').gte('created_at', range.start.toISOString()).lt('created_at', range.end.toISOString()).order('id')))),
+  });
+  const enrollments = useQuery({
+    queryKey: ['overview-compare-enrollments', user?.id, firstKey, secondKey], enabled: active && isAdmin,
+    queryFn: async () => Promise.all([first!, second!].map(range => allRows<OverviewEnrollment>(() => supabase.from('course_enrollments').select('user_id,program_slug,enrolled_at,status').eq('program_slug', 'casigads').neq('status', 'cancelled').gte('enrolled_at', range.start.toISOString()).lt('enrolled_at', range.end.toISOString()).order('id')))),
   });
   const accounts = useQuery({
-    queryKey: ['overview-compare-accounts', user?.id, firstMonth, secondMonth], enabled: active && canSupport,
-    queryFn: async () => Promise.all([first, second].map(range => count(supabase.from('profiles').select('id', { count: 'exact', head: true }).gte('created_at', range.start.toISOString()).lt('created_at', range.end.toISOString())))),
+    queryKey: ['overview-compare-accounts', user?.id, firstKey, secondKey], enabled: active && canSupport,
+    queryFn: async () => Promise.all([first!, second!].map(range => count(supabase.from('profiles').select('id', { count: 'exact', head: true }).gte('created_at', range.start.toISOString()).lt('created_at', range.end.toISOString())))),
   });
   const meta = useQuery({
-    queryKey: ['overview-compare-meta', user?.id, firstMonth, secondMonth], enabled: active && canPayments, staleTime: 15 * 60_000, retry: false,
+    queryKey: ['overview-compare-meta', user?.id, firstKey, secondKey], enabled: active && canPayments, staleTime: 15 * 60_000, retry: false,
     queryFn: async () => {
-      const [firstReport, secondReport] = await Promise.all([readMetaReport(first.since, first.until, false), readMetaReport(second.since, second.until, false)]);
+      const [firstReport, secondReport] = await Promise.all([readMetaReport(first!.since, first!.until, false), readMetaReport(second!.since, second!.until, false)]);
       return { first: firstReport, second: secondReport };
     },
   });
-  const inRange = (value: string, range: ReturnType<typeof monthRange>) => {
-    const date = new Date(value);
-    return date >= range.start && date < range.end;
-  };
-  const metrics = (range: ReturnType<typeof monthRange>, index: 0 | 1) => {
-    const leadRows = (leads.data ?? []).filter(row => inRange(row.submitted_at, range));
-    const orderRows = (finance.data ?? []).filter(row => inRange(row.created_at, range));
+  const metrics = (range: ComparisonRange | null, index: 0 | 1) => {
+    const leadRows = leads.data?.[index] ?? [];
+    const orderRows = finance.data?.[index] ?? [];
+    const enrollmentRows = enrollments.data?.[index] ?? [];
     const revenue = revenueTotals(orderRows);
     const report = index === 0 ? meta.data?.first : meta.data?.second;
     return {
       revenue: revenue.revenue, payments: revenue.payments, missing: revenue.missing,
       ...leadCounts(leadRows),
-      acquisition: countAcquisitionEnrollments(enrollments, range.start, range.end),
+      acquisition: range ? countAcquisitionEnrollments(enrollmentRows, range.start, range.end) : 0,
       accounts: accounts.data?.[index] ?? 0,
       metaSpend: report?.total ?? 0, metaLeads: report?.leads ?? 0,
       currency: report?.account.currency ?? 'USD',
     };
   };
-  const queries = [leads, finance, accounts, meta];
+  const queries = [leads, finance, enrollments, accounts, meta];
   return {
-    first, second, valid, isAdmin, canPayments, canReadOrders, canSupport,
+    first, second, valid, samePeriod, isAdmin, canPayments, canReadOrders, canSupport,
     firstMetrics: metrics(first, 0), secondMetrics: metrics(second, 1),
-    leads, finance, accounts, meta, queries,
-    isLoading: active && (leads.isLoading || finance.isLoading || accounts.isLoading || meta.isLoading || (isAdmin && operationsLoading)),
-    isError: active && (leads.isError || finance.isError || accounts.isError || meta.isError),
+    leads, finance, enrollments, accounts, meta, queries,
+    isLoading: active && (leads.isLoading || finance.isLoading || enrollments.isLoading || accounts.isLoading || meta.isLoading),
+    isError: active && (leads.isError || finance.isError || enrollments.isError || accounts.isError || meta.isError),
   };
 }
