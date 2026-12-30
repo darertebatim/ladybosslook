@@ -11,12 +11,16 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { csvCell } from '@/lib/csvSafe';
 import { AUDIT2027_SOURCE, AUDIT_QUESTIONS, AUDIT_QUESTION_KEYS, auditOptionLabel, type AuditQuestionKey } from '@/lib/audit2027';
 
+import { SPECIAL_SOURCE } from '@/lib/specialApplication';
+
 interface Row {
   id: string;
+  source: string;
+  phone: string | null;
   email: string;
   name: string | null;
   submitted_at: string;
-  meta: (Partial<Record<AuditQuestionKey, string>> & { business?: string; mainQuestion?: string }) | null;
+  meta: (Partial<Record<AuditQuestionKey, string>> & { business?: string; mainQuestion?: string; sms_consent?: boolean }) | null;
 }
 
 /** Lead Center tab for /l/audit2027: one row per application, with the stage answers for picking who gets a session. */
@@ -29,8 +33,8 @@ export function AuditApplications() {
     queryFn: async () => {
       const { data, error } = await (supabase as any)
         .from('form_submissions')
-        .select('id, email, name, submitted_at, meta')
-        .eq('source', AUDIT2027_SOURCE)
+        .select('id, email, name, phone, source, submitted_at, meta')
+        .in('source', [AUDIT2027_SOURCE, SPECIAL_SOURCE])
         .order('submitted_at', { ascending: false })
         .limit(1000);
       if (error) throw error;
@@ -52,7 +56,7 @@ export function AuditApplications() {
   const uniqueEmails = useMemo(() => new Set((rows || []).map((r) => r.email.toLowerCase())).size, [rows]);
 
   const exportCsv = () => {
-    const header = ['email', 'name', 'business', ...AUDIT_QUESTION_KEYS, 'main_question', 'submitted_at'].join(',') + '\n';
+    const header = ['email', 'name', 'business', ...AUDIT_QUESTION_KEYS, 'main_question', 'source', 'phone', 'sms_consent', 'submitted_at'].join(',') + '\n';
     const body = filtered
       .map((r) =>
         [
@@ -61,6 +65,7 @@ export function AuditApplications() {
           r.meta?.business || '',
           ...AUDIT_QUESTION_KEYS.map((k) => auditOptionLabel(k, r.meta?.[k])),
           r.meta?.mainQuestion || '',
+          r.source, r.phone || '', r.meta?.sms_consent === true ? 'Yes' : 'No',
           r.submitted_at,
         ]
           .map(csvCell)
@@ -137,6 +142,8 @@ export function AuditApplications() {
                     <TableCell>
                       <div className="font-medium">{r.name || '—'}</div>
                       <div className="text-xs text-muted-foreground">{r.email}</div>
+                      {r.source === SPECIAL_SOURCE && <Badge variant="secondary">Special page</Badge>}
+                      {r.source === SPECIAL_SOURCE && <div className="mt-1 text-xs">{r.phone || 'No phone'} · SMS: {r.meta?.sms_consent === true ? 'Opted in' : 'Not opted in'}</div>}
                     </TableCell>
                     <TableCell dir="auto">{r.meta?.business || '—'}</TableCell>
                     {AUDIT_QUESTION_KEYS.map((k) => (

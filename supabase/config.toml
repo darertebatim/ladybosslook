@@ -300,3 +300,6 @@ verify_jwt = false
 
 [functions.sync-sessions-to-google-calendar]
 verify_jwt = false
+
+[functions.submit-special-application]
+verify_jwt = false

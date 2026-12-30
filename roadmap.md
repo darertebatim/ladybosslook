@@ -71,3 +71,5 @@
 - [ ] Verify Calendly bookings and sync with real signed-in admin data — blocked by unavailable external Supabase preview session.
 - [x] Add Mark complete / Reopen client to 1:1 client cards with a collapsible Completed group; verified with mocked admin data.
 - [ ] Verify completing a real 1:1 client while signed in — blocked by unavailable signed-in preview access.
+
+- [x] Add /l/special English offer with inline application and optional SMS consent; desktop/mobile checks, consent tests, live saving and one owner notification verified. No live SMS sending.
